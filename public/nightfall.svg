@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="800" viewBox="0 0 940 800" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="space" x2="0" y2="1">
+    <stop stop-color="#191438"/><stop offset=".55" stop-color="#332666"/><stop offset=".81" stop-color="#6441aa"/><stop offset="1" stop-color="#251c4e"/>
+  </linearGradient>
+  <radialGradient id="halo"><stop stop-color="#8768ff" stop-opacity=".4"/><stop offset="1" stop-color="#6548df" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#54368c"/><stop offset="1" stop-color="#211a46"/></linearGradient>
+  <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#272253"/><stop offset="1" stop-color="#151330"/></linearGradient>
+  <linearGradient id="aurora" x2=".1" y2="1"><stop stop-color="#9775fc" stop-opacity="0"/><stop offset=".61" stop-color="#8163fa" stop-opacity=".18"/><stop offset="1" stop-color="#aa8eff" stop-opacity=".36"/></linearGradient>
+  <linearGradient id="streak" x2="1" y2=".2"><stop stop-color="#a0b6ff" stop-opacity="0"/><stop offset="1" stop-color="#ffefff" stop-opacity=".8"/></linearGradient>
+  <pattern id="dust" width="252" height="261" patternUnits="userSpaceOnUse">
+    <path d="M18 67h2M166 81h1M122 221h1M232 239h2M74 138h2M184 176h1M21 211h1M128 7h1M176 233h1M39 6h1M84 223h1M245 5h1M51 188h1M178 109h2M49 30h1M208 165h1M91 90h1M66 237h2M92 53h1M19 115h1" stroke="#c9c6ff" stroke-width="1.35" stroke-linecap="round" opacity=".5"/>
+    <g fill="#e1ddff"><circle cx="111" cy="78" r="1.7"/><circle cx="11" cy="191" r="1.3"/><circle cx="222" cy="67" r="1.3"/><circle cx="154" cy="160" r="1.5"/></g>
+  </pattern>
+</defs>
+<path fill="url(#space)" d="M0 0h940v800H0z"/>
+<ellipse cx="456" cy="390" rx="435" ry="515" fill="url(#halo)"/>
+<path fill="url(#dust)" d="M0 0h940v657H0z"/>
+<path fill="url(#aurora)" d="M-31 312C109 281 208 545 454 484S793 175 955 277V146C762 71 580 399 354 393S150 215 -31 179Z"/>
+<path fill="url(#aurora)" opacity=".58" d="M-12 324C161 300 282 589 518 474S773 270 963 261L963 166C821 133 600 450 388 445S123 259 -12 255Z"/>
+<g fill="#fffcda">
+<path d="M115 241q1 10 8 11-7 1-8 12-1-11-8-12 7-1 8-11M829 451q1 9 7 10-6 1-7 11-1-10-7-11 6-1 7-10M347 117q.5 6 5 7-4.5.5-5 7-.5-6-5-7 4.5-.5 5-7"/>
+</g>
+<path d="m697 81 133 52-99-38M34 449l116 43-112-39" fill="url(#streak)"/>
+<path fill="#8361c7" d="M0 541 109 560 198 545 316 582 467 566 670 551 732 529 848 560 940 502V800H0Z"/>
+<path fill="#6946ac" d="m0 534 93 54 139-14 152 30 242-29 107 5 150-48 57-27v295H0Z"/>
+<path fill="url(#hill)" d="M0 493 74 550 173 570 232 601 397 626 535 600 696 614 746 586 856 575 940 548V800H0Z"/>
+<path fill="url(#ground)" d="M0 566 80 597 239 636 440 654 586 634 783 617 940 576v224H0Z"/>
+</svg>

@@ -1,0 +1,47 @@
+{
+  "name": "ola",
+  "version": "1.0.0",
+  "description": "OLA · A personal 3D training map and a history-based workout rival.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "posters": "node scripts/posters.mjs thumbnails && node scripts/posters.mjs thumbnails --nova",
+    "format": "prettier --write src scripts tests index.html vite.config.mjs",
+    "format:check": "prettier --check src scripts tests index.html vite.config.mjs",
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/outfit": "5.3.1",
+    "@resvg/resvg-js": "2.6.2",
+    "@supabase/supabase-js": "2.120.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "lucide-react": "1.94.0",
+    "mediabunny": "1.66.8",
+    "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vite-plugin-pwa": "2.0.0"
+  },
+  "private": true,
+  "overrides": {
+    "workbox-build": {
+      "glob": "15.0.8"
+    }
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

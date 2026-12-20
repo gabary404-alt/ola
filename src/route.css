@@ -1,0 +1,62 @@
+.extra-actions{flex-wrap:wrap}
+.extra-actions .route-link{gap:5px}
+.itinerary h2{display:flex;align-items:center;gap:8px}
+.itinerary h2 svg{color:var(--violet)}
+.stop-list{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.stop-list li{display:flex;align-items:center;gap:9px;padding:9px 8px 9px 12px;border-radius:16px;border:1px solid var(--line);min-width:0}
+.stop-list [data-state=active]{border-color:#9d8afa;background:#f9f8ff}
+.stop-list [data-state=done]{background:#f1fcf8;border-color:#ceefe3}
+.stop-list .thumb{width:60px}
+.stop-num{font:600 14px/1 var(--display);background:var(--soft);color:#6043da;position:relative;border-radius:50%;width:24px;height:24px;flex-shrink:0;display:grid;place-items:center}
+.stop-list li:not(:last-child) .stop-num:after{content:"";position:absolute;top:calc(100% + 3px);width:2px;height:47px;background:linear-gradient(#d6cafe 60%,transparent 60%);background-size:100% 7px}
+.stop-list [data-state=done] .stop-num{background:#018265;color:white}
+.stop-list [data-state=active] .stop-num{background:var(--violet);color:white}
+.stop-focus{font-weight:800;display:block;line-height:1.45}
+.stop-focus:hover{color:var(--violet)}
+.stop-list small{display:block;overflow-wrap:anywhere}
+.stop-move{position:relative;display:flex;align-items:center}
+.stop-move select{width:100%;min-width:0;text-overflow:ellipsis;appearance:none;padding:1px 18px 1px 0;margin:0;cursor:pointer;border:none;height:26px;min-height:0;font-size:13px;font-weight:600;color:#575775;background:transparent;border-radius:5px}
+.stop-move select:hover{color:var(--violet)}
+.stop-move svg{pointer-events:none;position:absolute;right:3px;color:var(--violet)}
+.stop-edit{display:grid;place-items:center;width:28px;height:32px;border-radius:10px;color:#71718a;flex-shrink:0}
+.stop-edit:hover{color:var(--violet);background:var(--soft)}
+.route-plus{margin:0 2px 18px}
+.route-plus button{min-height:32px;gap:6px}
+.itinerary .primary{margin-top:auto}
+.end-confirm .pair{margin-top:12px}
+.atlas:has(.route-count) .hint{display:none}
+.atlas .pin-number{position:absolute;top:-7px;left:-5px;width:21px;height:21px;display:grid;place-items:center;border-radius:999px;border:2px solid white;background:#008877;color:white;font:600 11px/1 var(--display)}
+.atlas .pin.active .pin-number{background:var(--mark)}
+.atlas .route-count{height:39px;min-height:39px;padding:6px 16px;white-space:nowrap;font-size:13px}
+.atlas .map-cta:active{transform:translateX(-50%) scale(.976)}
+@container(max-width:540px){
+ .atlas .route-count{bottom:auto;top:54px;left:12px;transform:none;font-size:12px;padding:6px 12px;height:31px;min-height:31px}
+ .atlas .route-count:active{transform:scale(.976)}
+}
+@media(max-width:1000px){
+ .stop-list li{gap:6px;padding:8px}
+ .stop-list .thumb{width:45px}
+ .itinerary .stop-edit{width:26px}
+ .stop-num{width:21px;height:21px}
+ .extra-actions .textbtn{font-size:12px}
+}
+@media(min-width:681px) and (max-width:765px){
+ nav{gap:14px}
+ nav svg{width:16px;height:16px}
+ nav button{font-size:12px;gap:4px}
+ .account .user>svg{display:none}
+ .top .brand svg{width:65px}
+}
+@media(max-width:420px){
+ .stop-list .thumb{display:none}
+ .stop-move select{font-size:12px}
+ .stop-list li{gap:7px}
+ .stop-list{grid-template-columns:minmax(0,1fr)}
+ .choose .extra-actions{gap:5px}
+ .choose .extra-actions .textbtn{font-size:11px}
+}
+@media(max-width:360px){
+ .intro .wave{display:none}
+ .choose .extra-actions .route-link svg,.choose .extra-actions .textbtn:has(.lucide-flag) svg{display:none}
+ nav button{font-size:10px}
+}

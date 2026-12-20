@@ -1,0 +1,85 @@
+.replay-grid{display:grid;grid-template-columns:1.46fr 1fr;gap:24px;min-height:clamp(640px,calc(100svh - 255px),760px)}
+.cosmos{display:flex;position:relative;flex-direction:column;isolation:isolate;overflow:hidden;border-radius:26px;background:#211c47 url('/nightfall.svg') center/100% 100%;color:#fff;box-shadow:0 6px 20px #29205414}
+.replay-bar,.replay-track,.playback,.moment,.moment-result,.melody-hint,.round-list button,.replay-tag,.replay-bar button,.orbit-legend{display:flex;align-items:center;gap:9px}
+.replay-bar{justify-content:space-between;padding:19px 22px 0;position:relative;z-index:2}
+.replay-tag,.replay-bar button{font-weight:750;font-size:13px}
+.replay-tag svg{color:#bdb0ff}
+.replay-bar button,.stellar-recenter{background:#ffffff12;border:1px solid #ffffff29;border-radius:25px;padding:9px 15px}
+.replay-bar button:is(:hover,[aria-pressed=true]),.stellar-recenter:hover{background:#ffffff26}
+.replay-stage{--flash:#80ffe1;flex:1;isolation:isolate;position:relative;min-height:0;container-type:size}
+.replay-stage.gold{--flash:#ffd487}
+.replay-stage canvas,.star-links{position:absolute;inset:0;width:100%;height:100%;display:block}
+.replay-stage canvas{filter:drop-shadow(0 0 14px #968df02e);aspect-ratio:auto}
+.replay-stage canvas:focus-visible{outline:2px solid #b9afff;outline-offset:-4px;border-radius:12px}
+.stellar-halo,.stellar-ground{position:absolute;border-radius:50%;left:50%;transform:translateX(-50%);pointer-events:none}
+.stellar-halo{height:68%;top:16%;aspect-ratio:1/1;border:1px solid #c7c1ff30;box-shadow:0 0 0 11cqh #362d6a10,0 0 0 calc(11cqh + 1px) #c6baff31,0 0 0 23cqh #4b368011,0 0 0 calc(23cqh + 1px) #c6baff20}
+.stellar-halo:after,.stellar-ground:after{content:'';position:absolute;inset:15%;border-radius:50%;border:1px dashed #e4d4ff42}
+.stellar-ground{bottom:0;width:min(48cqh,60%);height:9%;border:1px solid #c2b8ff74;box-shadow:0 0 30px #907dff57,inset 0 0 18px #c5a2ff4a;background:radial-gradient(ellipse,#b199ff88,#a48bff22 60%,transparent 70%)}
+.stellar-ground:after{inset:16%;border:1px solid #b9a1ff61}
+.stellar-loading{position:absolute;inset:30%;display:grid;place-content:center;text-align:center}
+.star-links,.star-name{pointer-events:none}
+.star-btn,.star-name{position:absolute;transform:translate(-50%,-50%);border-radius:100px}
+.star-btn{display:grid;place-items:center;width:30px;height:30px}
+.star-btn:active:not(:disabled){transform:translate(-50%,-50%)}
+.star-btn i{background:white;display:block;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 4px #dfd5ff52,0 0 10px 3px #9390ff}
+.star-btn.lit i{background:var(--flash);height:12px;width:12px;border:2px solid #222048;box-shadow:0 0 0 3px #ffffffb8,0 0 15px 6px var(--flash)}
+.star-btn.lit:after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid var(--flash);animation:ringPulse 2.65s infinite ease-out}
+@keyframes ringPulse{0%{transform:scale(.6);opacity:.95}100%{transform:scale(1.65);opacity:0}}
+.star-name{font-size:14px;font-weight:800;background:var(--flash);color:#201a40;padding:9px 17px;white-space:nowrap;box-shadow:0 3px 18px #1b154333}
+.orbit-legend,.stellar-recenter{position:absolute;bottom:4%;font-size:12px}
+.orbit-legend{left:4%;color:#dddafa;pointer-events:none}
+.stellar-recenter{right:4%;padding:10px}
+.replay-track{margin:15px 22px 19px;padding:9px 18px 9px 9px;background:#ffffff0f;border:1px solid #ffffff1a;border-radius:32px;gap:16px}
+.replay-track span{white-space:nowrap;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.playback{gap:2px}
+.playback button{display:grid;place-items:center;height:32px;width:30px;border-radius:50%}
+.playback button svg{width:19px}
+.playback .play-replay{height:39px;width:39px;background:white;color:#49379c}
+.playback button:not(:disabled):hover{background:#dcd3ff;color:#3c2f7a}
+.replay-track input[type=range]{border:0;accent-color:white;height:6px;appearance:none;padding:0;cursor:pointer}
+.replay-side{display:flex;flex-direction:column;gap:17px}
+.replay-side .card{padding:24px 26px}
+.snapshot h2{margin:8px 0 12px;font-size:28px}
+.moment,.moment-result{font-size:14px;gap:14px}
+.moment .thumb{width:75px;border-radius:12px}
+.moment small{display:block;margin-top:3px}
+.moment-result{margin:16px 0;padding:14px 16px;color:var(--violet);border-radius:14px;background:#f4f1ff}
+.moment-result.new-best{background:#fff5e4;color:#995408}
+.moment-result p,.chapter-list p,.example-note{font-size:13px;margin-top:3px}
+.snapshot .primary{width:100%;min-height:46px;padding:11px 16px}
+.snapshot .example-note{margin-top:12px;font-size:12px}
+.chapter-list{flex:1;display:flex;flex-direction:column}
+.round-list{display:grid;flex:1;gap:3px;margin:12px -7px 13px}
+.round-list button{border-radius:11px;text-align:left;font-size:13px;padding:8px;gap:10px}
+.round-list button span{font-weight:700;color:#858299;font-size:11px}
+.round-list button[aria-pressed=true],.round-list button:hover{background:var(--soft);color:#5638d2}
+.round-list button small{margin-left:auto;font-size:12px;white-space:nowrap}
+.round-list button svg{color:#c78817}
+.melody-hint{font-size:12px;color:#706a89}
+@media(max-width:1090px){
+ .replay-grid{grid-template-columns:1.22fr 1fr;gap:16px}
+ .replay-side .card{padding:19px}
+ .replay-track{margin:12px}
+ .star-name{font-size:12px;padding:8px 13px}
+}
+@media(max-width:880px){
+ .replay-grid{grid-template-columns:1fr;gap:15px}
+ .cosmos{height:clamp(470px,68dvh,680px)}
+ .replay-side{gap:15px}
+}
+@media(max-width:680px){
+ .cosmos{border-radius:22px;height:clamp(433px,58dvh,595px)}
+ .replay-bar{padding:12px 14px 0}
+ .replay-tag,.replay-bar button{font-size:11.5px;gap:6px}
+ .replay-bar button{padding:8px 11px}
+ .replay-track{gap:8px;padding:5px 12px 5px 4px;margin:9px 11px 12px}
+ .replay-track span{font-size:11px}
+ .playback .play-replay{width:34px;height:34px}
+ .star-name{font-size:11px;padding:7px 11px}
+ .orbit-legend{font-size:11px;gap:4px;bottom:6%}
+ .snapshot h2{font-size:24px}
+ .moment-result{margin-block:12px}
+ .replay-side .card{padding:18px}
+ .round-list button{font-size:12px;gap:6px}
+ .round-list button small{font-size:11px}
+}

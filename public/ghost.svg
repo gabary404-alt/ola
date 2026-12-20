@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 205">
+<defs>
+<radialGradient id="pearl" cx="38%" cy="28%" r="74%">
+<stop stop-color="#fff"/><stop offset=".48" stop-color="#f9f8ff"/><stop offset=".77" stop-color="#e2deff"/><stop offset=".92" stop-color="#bbb0ff"/><stop offset="1" stop-color="#9d8aff"/></radialGradient>
+<linearGradient id="band" x2="0.8" y2="0.9"><stop stop-color="#4f2dc3"/><stop offset=".24" stop-color="#9374ff"/><stop offset=".68" stop-color="#6943e9"/><stop offset="1" stop-color="#4020a2"/></linearGradient>
+<radialGradient id="pink"><stop stop-color="#ff94b8"/><stop offset="1" stop-color="#ff9ebc" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x2=".2" y2="1"><stop stop-color="#140847"/><stop offset="1" stop-color="#372470"/></linearGradient>
+<filter id="blur" x="-80%" y="-250%" width="260%" height="600%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="113" cy="188" rx="50" ry="5" fill="#240080" opacity=".48" filter="url(#blur)"/>
+<g transform="rotate(-10 105 110)">
+<path d="M66 98Q45 109 34 88C20 66 8 89 19 110Q29 133 59 129Z" fill="url(#pearl)"/>
+<path d="M148 110Q167 98 181 121C191 145 171 146 159 131Z" fill="url(#pearl)"/>
+<path d="M47 95C46 51 71 29 104 29C144 29 164 60 162 106Q161 143 175 157C181 167 167 177 155 174C143 172 142 161 130 170C117 183 110 182 96 171C80 159 82 176 64 172C49 169 56 153 43 154C20 155 17 141 31 130Q47 118 47 95Z" fill="url(#pearl)"/>
+<ellipse cx="68" cy="111" rx="14" ry="9" fill="url(#pink)"/><ellipse cx="130" cy="111" rx="14" ry="9" fill="url(#pink)"/>
+<g fill="url(#shade)"><ellipse cx="74" cy="97" rx="6.8" ry="10"/><ellipse cx="122" cy="97" rx="6.8" ry="10"/><path d="M87 107Q98 111 109 107Q107 123 98 123Q89 123 87 107Z"/></g>
+<path d="M91 117Q98 111 105 117Q98 128 91 117" fill="#ff839e"/>
+<g fill="#fff"><circle cx="72" cy="93" r="2.4"/><circle cx="120" cy="93" r="2.4"/></g>
+<path d="M157 61Q180 42 195 53L189 70Q178 59 160 71M158 65Q181 68 180 89L165 86Z" fill="url(#band)"/>
+<path d="M47 65Q98 45 159 63L163 84Q104 68 45 85Z" fill="#4a2cac" opacity=".18"/>
+<path d="M47 59Q100 43 158 59Q164 64 163 80Q102 64 44 80Q42 68 47 59Z" fill="url(#band)"/>
+<path d="M46 66Q101 50 161 66M44 74Q103 58 162 74" stroke="#ded5ff" fill="none" stroke-width="2.6"/>
+<path d="M63 51Q76 34 102 34" stroke="white" opacity=".8" fill="none" stroke-linecap="round" stroke-width="4"/>
+</g></svg>
