@@ -2,14 +2,39 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
-  plugins:[react(),VitePWA({
-    manifest:{name:'OLA · You vs You',short_name:'OLA',theme_color:'#6544ed',background_color:'#f8f8fd',display:'standalone',
-    icons:[192,512].map(size=>({src:'/icon-'+size+'.png',sizes:size+'x'+size,type:'image/png'}))},
-    workbox:{globPatterns:['**/*.{js,css,html,svg,png,bin,woff2}'],navigateFallbackDenylist:[/^\/api\//]}
-  })],
-  server:{strictPort:true},
-  build:{rolldownOptions:{output:{codeSplitting:{groups:[
-    {name:'cloud',test:/node_modules[\\/]@supabase/},
-    {name:'shape',test:/node_modules[\\/]three/}
-  ]}}}}
+  plugins: [
+    react(),
+    VitePWA({
+      manifest: {
+        name: 'OLA · You vs You',
+        short_name: 'OLA',
+        theme_color: '#6544ed',
+        background_color: '#f8f8fd',
+        display: 'standalone',
+        icons: [192, 512].map((size) => ({
+          src: '/icon-' + size + '.png',
+          sizes: size + 'x' + size,
+          type: 'image/png',
+        })),
+      },
+      workbox: {
+        clientsClaim: true,
+        globPatterns: ['**/*.{js,css,html,svg,png,bin,woff2}'],
+        navigateFallbackDenylist: [/^\/api\//],
+      },
+    }),
+  ],
+  server: { strictPort: true },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'cloud', test: /node_modules[\\/]@supabase/ },
+            { name: 'shape', test: /node_modules[\\/]three/ },
+          ],
+        },
+      },
+    },
+  },
 })

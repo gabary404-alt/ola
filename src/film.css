@@ -1,0 +1,114 @@
+.film-dialog[open] {
+  width: min(770px, 95vw);
+  max-width: 95vw;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 43% 1fr;
+  overflow: auto;
+}
+.film-stage canvas {
+  height: auto;
+  touch-action: pan-y;
+  cursor: auto;
+}
+.film-stage {
+  background: #1d143e;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.film-stage :is(canvas, video) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9/16;
+  max-height: 87dvh;
+  object-fit: contain;
+}
+.film-stage [hidden] {
+  display: none;
+}
+.film-options {
+  padding: 38px 30px 26px;
+  justify-content: center;
+  gap: 15px;
+  min-width: 0;
+}
+.film-options label,
+.film-options p {
+  font-size: 14px;
+}
+.film-options .primary {
+  text-decoration: none;
+}
+.film-options .pair span,
+.replay-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.film-options progress {
+  width: 100%;
+  accent-color: var(--violet);
+}
+.film-options input {
+  accent-color: var(--violet);
+}
+.film-options .segmented button {
+  font-size: 13px;
+}
+.film-options small[role='alert'] {
+  color: #892844;
+}
+.replay-tools {
+  margin-left: auto;
+}
+.replay-tools button {
+  white-space: nowrap;
+}
+@media (max-width: 690px) {
+  .film-dialog[open] {
+    grid-template-columns: 1fr;
+    width: min(420px, 95vw);
+  }
+  .film-stage :is(canvas, video) {
+    height: clamp(243px, 40dvh, 380px);
+  }
+  .film-stage video {
+    height: 55dvh;
+  }
+  .film-options {
+    padding: 18px;
+    gap: 10px;
+  }
+  .film-options h2 {
+    font-size: 22px;
+  }
+  .film-options :is(.primary, .secondary) {
+    min-height: 41px;
+    padding-block: 9px;
+    font-size: 14px;
+  }
+  .film-options .eyebrow {
+    display: none;
+  }
+  .replay-tools {
+    gap: 5px;
+  }
+  .replay-tools button {
+    padding: 8px 10px;
+  }
+  .replay-tools .sound-state {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .replay-bar .replay-tag svg {
+    display: none;
+  }
+  .replay-bar .replay-tools button {
+    padding: 7px;
+  }
+  .replay-bar {
+    padding-inline: 11px;
+  }
+}

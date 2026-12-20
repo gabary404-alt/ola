@@ -1,27 +1,48 @@
 # OLA · You vs You
 
-This is the first local web edition. Use Node 24 and run `npm ci` in a fresh checkout. Run `npm run dev` for development or use **Open OLA.cmd** on Windows. The launcher uses the local address http://127.0.0.1:5173. Use the same browser and address to see previous guest workouts.
+Build a workout by tapping a 3D body, train alongside a coach or your own avatar, then see the areas you worked light up in **Body replay**. Ghost remembers your actual sets so your next challenge is personal.
 
-## Try a round
+[Watch a 20-second example highlight with music](docs/OLA-Example.mp4)
 
-1. Tap a body region or rotate the figure. Front and Back restore the straight views. Each region has at least one bodyweight movement.
-2. Select a movement, then start. Enter your result, or start the timer for a timed hold. Add set commits the current number to the pending workout. Finish workout includes the current result if it is positive.
-3. Return to the same movement and load to see Ghost's previous sets. Review the best single set for each load in Progress. A training week begins on Monday in local time.
-4. Open your profile to change your name, weekly goal, availability of dumbbells and completion sound.
+![OLA’s interactive map showing the chest region, the Ghost companion and movement choices](docs/body-map.png)
 
-Each workout covers one movement with up to 50 sets. Dumbbell weights are kilograms per dumbbell. Records are self-reported. The original 3D figure and exercise animations are simplified illustrations. Have a qualified trainer review the movement cues and animation before public fitness use.
+## Start here
 
-## Storage
+Install Node.js 24 with npm. On Windows, double-click **Open OLA.cmd**. The launcher installs locked dependencies on first use, then opens [OLA](http://127.0.0.1:5173/). Keep its terminal open while you train. On other systems, or to work from the command line, use the following commands.
 
-Guest mode stores the profile and log in this browser under `ola-v1`. Anyone with access to this browser profile can see the log. Clearing site data removes it. History supports deleting individual workouts. The cached production app supports offline guest use after first load.
+```sh
+git clone https://github.com/gabary404-alt/ola.git
+cd ola
+npm ci
+npm run dev
+```
 
-Optional cloud mode requires a dedicated Supabase project. Inspect it before using the bootstrap SQL in `database/setup.sql`. Verify access controls with two test users and anonymous access. Enable email links and allow the precise development and production origins in the authentication redirect URLs. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in .env.local, then restart Vite or rebuild. Only use a publishable client key. Cloud accounts keep separate logs and require a connection. Guest workouts stay local after sign-in. Keep the exercise ordering in src/training.ts stable because saved records reference the numeric exercise index.
+The app opens in guest mode with no account or keys required. To inspect the production web app, run `npm run build`, then `npm run preview`. Its first online visit caches the app for offline guest use. Use HTTPS or the local loopback origin for installation, video creation and offline support. A local address works on the computer running the server. A phone needs its own accessible secure site.
 
-## Checks
+## Take a tour
 
-- `npm test` runs the scoring, date boundary, validation and exercise coverage checks.
-- `npm run build` type-checks and builds the installable app in dist.
-- `node tests/browser.mjs` serves the production build temporarily and checks the guest flow using an isolated Chrome session. Screenshots go in .test.
-- `npm run preview` serves the build for manual inspection. Guest data is separate on different ports.
+1. **Body map** has 33 selectable training areas, including neck mobility, upper and lower traps, rotator cuff, mid back, lats and lower back. Drag to turn or tilt. Pinch or scroll to zoom. Shift-drag to pan, or use the hand button after zooming. Arrow keys rotate, Shift with arrows pans, plus and minus zoom, and Home resets. **All areas** also accepts search terms such as “rhomboids.”
+2. **Edit avatar** lets you design Me and Future me, preview an outfit, and compare the two. Shapes are personal styling choices. The app makes no body scan or fitness prediction.
+3. **Plan route** links up to five areas. Choose the exercise at each stop, reorder it, or try Ghost picks. Save one stop at a time. A paused route lives in the current tab across reloads. Completed stops stay in History after you close the tab.
+4. **Start workout** opens one of 55 movement guides. Switch between Kai or Nova in your profile. In the player, choose the coach, My avatar or Future me. Rotate, scrub, slow down, highlight the target, or see a movement path. Follow along provides a countdown for repetition exercises. Always confirm the count you actually did.
+5. **Progress** compares your best single set at the same load against your first round, latest round and chosen goal. A dumbbell weight is kilograms per hand. Finish saves the current positive count and up to 50 sets in all. Timed movements use seconds. A mobility round has no score. Training weeks start Monday in local time.
+6. **Replay** shows up to 30 recent rounds or the route you just finished. Press Play, turn on the optional sound or select a light. **Highlight** saves a portrait PNG or makes a four-second video per round, up to five rounds ending at your selection. Music and scores are optional. Video format depends on the browser’s encoders. Try a current desktop Chrome build if video is unavailable. The clearly labeled first-visit example never enters your log.
 
-The build uses a patched glob override for Workbox. Recheck the build and service worker when updating that dependency.
+## Recovery and privacy
+
+GitHub preserves the website source, lockfile, database bootstrap, model, artwork and tests. Personal training data, installed packages, local settings and generated exports stay outside version control.
+
+- Guest history uses `ola-v1` in browser storage. Keep the same browser profile, host and port. Other people with that browser profile can see it. Clearing site data deletes it. A fresh clone cannot recover guest workouts.
+- Optional Supabase accounts have separate histories. Sign-in does not upload existing guest history. Cloud data requires a connection. To restore an existing project, copy `.env.example` to `.env.local` and fill in the original project URL and **publishable client key**. Restart Vite or rebuild. Keep server secrets out of client code.
+- Only for a new empty project, review and run [database/setup.sql](database/setup.sql). Enable email sign-in links, allow the precise app origin in Auth redirects and check owner access with two accounts and an anonymous client. Existing deployments should use migrations. Workout IDs rely on the stable exercise order in [training.ts](src/training.ts).
+- These are training illustrations and self-reported results. Have a qualified trainer review the cues and motion before a broad fitness release. The map groups exercise targets and does not model every anatomical structure. Background references include [NHS inform neck movements](https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/exercises-for-neck-problems), [Leeds wrist exercises](https://www.leedsth.nhs.uk/patients/resources/wrist-exercises/) and [ACE bird dog](https://www.acefitness.org/resources/everyone/exercise-library/14/bird-dog/).
+
+## Verify changes
+
+Run `npm test` for the training, motion, rendering, route and audio checks. Run `npm run build` before `npm run test:browser` and `npm run test:highlight`. Both browser suites use installed Chrome in a temporary profile. The second suite verifies download, playback and audio tracks with networking disabled. Screenshots and generated test clips stay under `.test/`. Use `npm run format:check` to verify formatting.
+
+## Assets and credits
+
+The website uses React, TypeScript, Vite, Three.js math and Supabase. The renderer animates a weighted adult mesh. Static mesh, rig weights and shape targets come from the [MakeHuman community assets](https://static.makehumancommunity.org/about/license.html) under CC0, pinned to [MPFB2 revision 2323214](https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data). OLA supplies the poses, clothing patterns, motion paths, body-region masks, Ghost artwork and synthesized music. Rebuild the optional source asset with `node scripts/prepare-body.mjs --download` and the movement sheets with `npm run posters`. The ready-to-use assets are in this repository.
+
+[Mediabunny](https://mediabunny.dev/guide/writing-media-files) assembles the local video. See [third-party notices](public/THIRD-PARTY-NOTICES.txt) for the media library, fonts, icons and application dependencies. Regenerate notices with `npm run notices` after dependency changes.

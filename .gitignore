@@ -2,6 +2,12 @@ node_modules/
 dist/
 *.sqlite*
 .env*
+!.env.example
+*.pem
+*.key
+.vercel/
+.supabase/
+.DS_Store
 .test/
 *.log
 .vite/
