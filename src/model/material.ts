@@ -62,19 +62,32 @@ const ink = 0x202245,
   orange = 0xff843b,
   ivory = 0xfff9eb,
   skin = 0xc37d54
-// An asymmetric teal sprint jersey, a broken comet stripe, long running tights,
-// ankle socks and two-tone trainers. No external images or copied uniforms.
+// Pattern pieces painted in bind coordinates follow every joint.
 export function outfit(xx: number, y: number, z: number, tone: number, fit = 'Midnight') {
   const x = Math.abs(xx),
     drift = fit === 'Drift',
     tank = fit === 'Midnight' || fit === 'Ridge'
-  const shirt = drift ? 0x252531 : fit === 'Ridge' ? 0x405541 : fit === 'Flare' ? 0x993348 : 0x202f73
+  const shirt = drift ? 0x252531 : fit === 'Ridge' ? 0x405541 : fit === 'Flare' ? 0x993348 : 0x194e9b
   const short = drift ? 0xb3b5c4 : 0x191b25
   const c = kitColor(xx, y, z)
-  if (y > 146.7 && x < 9) return c === skin || c === ink ? tone : c
+  if (y > 146.7 && x < 9) {
+    if (c === 0x221f2c) {
+      const grain = Math.sin(14 * xx + 2.4 * y + 0.58 * z + Math.sin(y * 1.4)) + 0.35 * Math.cos(z * 11)
+      const edge = Math.min(1, Math.max(0, (165 - y) * 0.048))
+      if (edge > 0) {
+        const c = grain > 0.6 ? 0x2a2020 : 0x1b181b
+        const mix = (shift: number) =>
+          Math.round(((tone >> shift) & 255) * edge + ((c >> shift) & 255) * (1 - edge))
+        return (mix(16) << 16) | (mix(8) << 8) | mix(0)
+      }
+      return grain > 0.85 ? 0x2d2525 : grain < -0.75 ? 0x1b181c : 0x241e21
+    }
+    if (c !== skin && c !== ink) return c
+    return tone
+  }
   if (y > 89 && x > 18.6 && x + 0.72 * (139 - y) > 19.5) {
     const d = (x - 19) * 0.64 + (138 - y) * 0.76
-    if (c === mint || c === orange) return 0x222333
+    if (x > 48 && (c === mint || c === orange)) return 0x222333
     if (tank || d > 14) return tone
     return d > 13.4 ? 0x101320 : shirt
   }
@@ -87,9 +100,10 @@ export function outfit(xx: number, y: number, z: number, tone: number, fit = 'Mi
     if (tank && x > 16 + 0.043 * (y - 136) ** 2) return tone
     if ((z > 5 && mark(xx - 7.1, y - 133.5)) || (z < 0 && mark(xx, y - 136))) return ivory
     if ((y > 141 + 0.071 * x * x && x < 8) || (tank && x > 15.45 + 0.043 * (y - 136) ** 2)) return 0x101627
+    if (y < 103.3 || (x > 14.8 && z < 3 && z > 1.8)) return drift ? ink : 0x17243d
     return shirt
   }
-  if (y > (drift ? 15 : 70)) {
+  if (y > (drift ? 15 : 65)) {
     if (z > 3 && mark(xx - 12, y - 77)) return drift ? ink : ivory
     if (y > 98 || (drift && (y < 19 || (z > 6 && Math.abs(xx) < 2 + (99 - y) * 0.13 && y > 86))))
       return 0x212138

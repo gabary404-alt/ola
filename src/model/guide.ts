@@ -1,4 +1,4 @@
-import type { Base } from './skin.ts'
+import { vec, smooth, type Base } from './skin.ts'
 import type { Coach, Focus, Look } from '../anatomy.ts'
 import { guideBounds, makeCoach, guideView, origin } from './camera.ts'
 import { floorMoves, pose } from './poses.ts'
@@ -29,6 +29,19 @@ export type Scene = {
 export function guidePainter(base: Base, i: number, coach: Coach = 'Kai', personal?: Look) {
   const a = makeCoach(base, coach, personal)
   const samples = guideBounds(a, i)
+  // Map the front of the rib cage once in the rest pose. Move it in the
+  // spine's local frame after skinning to keep planted hands and feet fixed.
+  const ribs: number[] = []
+  for (let j = 0; j < base.count * 3; j += 3) {
+    const x = Math.abs(base.reference[j]),
+      y = base.reference[j + 1],
+      z = base.reference[j + 2]
+    if (y > 104 && y < 143 && x < 17 && z > 4) {
+      const weight =
+        smooth((17 - x) / 7) * smooth((y - 104) / 18) * smooth((143 - y) / 9) * smooth((z - 4) / 6)
+      ribs.push(j, weight)
+    }
+  }
   let key = '',
     view: ReturnType<typeof guideView>
   let trajectories: ReturnType<typeof trackPoints> | undefined
@@ -40,6 +53,16 @@ export function guidePainter(base: Base, i: number, coach: Coach = 'Kai', person
     }
     const lines = track ? projectTracks((trajectories ??= trackPoints(a, i)), view, w, h, t) : undefined
     const stage = pose(a, i, t)
+    const expansion = vec(0, 0.2, 0.58)
+      .applyQuaternion(a.bones.spine_03.q)
+      .multiplyScalar(Math.sin(2 * Math.PI * (t - 0.08)))
+    for (let k = 0; k < ribs.length; k += 2) {
+      const j = ribs[k],
+        w = ribs[k + 1]
+      a.positions[j] += w * expansion.x
+      a.positions[j + 1] += w * expansion.y
+      a.positions[j + 2] += w * expansion.z
+    }
     view.center = origin(a, i, stage, t)
     const { rgba } = render(
       a,

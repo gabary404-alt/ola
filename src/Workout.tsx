@@ -6,6 +6,54 @@ import { MovementGuide } from './Guide'
 import { areaOf, goalLoad, keyFor, type Focus, type Studio } from './anatomy'
 import { feedback, gear, moves, rivals, score, units, validEntry, type Entry } from './training'
 
+function SpokenCue({ text, voice }: { text: string; voice: Studio['voice'] }) {
+  const [talking, set] = useState(false)
+  const [error, warn] = useState(false)
+  const current = useRef<SpeechSynthesisUtterance | null>(null)
+  useEffect(
+    () => () => {
+      if (current.current) {
+        current.current = null
+        speechSynthesis.cancel()
+      }
+    },
+    [text],
+  )
+  if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return null
+  return (
+    <button
+      className="textbtn"
+      aria-pressed={talking}
+      onClick={() => {
+        if (talking) {
+          current.current = null
+          speechSynthesis.cancel()
+          set(false)
+          return
+        }
+        const cue = new SpeechSynthesisUtterance(text)
+        current.current = cue
+        cue.lang = 'en-US'
+        cue.rate = voice === 'Gentle' ? 0.86 : voice === 'Direct' ? 1 : 0.94
+        cue.pitch = voice === 'Direct' ? 0.91 : 1
+        const finish = (failed: boolean) => {
+          if (current.current === cue) {
+            current.current = null
+            set(false)
+            warn(failed)
+          }
+        }
+        cue.onend = () => finish(false)
+        cue.onerror = () => finish(true)
+        warn(false)
+        set(true)
+        speechSynthesis.speak(cue)
+      }}
+    >
+      {talking ? 'Stop voice' : error ? 'Voice unavailable · Retry' : 'Hear coach'}
+    </button>
+  )
+}
 function chime() {
   try {
     const c = new AudioContext()
@@ -289,6 +337,7 @@ export function Workout({
                 />
               )}
               <p className="cue">{move.cue}</p>
+              <SpokenCue text={move.name + '. ' + move.cue} voice={studio.voice} />
               <small className="caution">
                 {move.mobility
                   ? 'Keep it gentle. Stop if you feel pain or dizziness.'

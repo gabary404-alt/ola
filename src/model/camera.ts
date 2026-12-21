@@ -5,7 +5,7 @@ import type { Stage } from './rig.ts'
 import type { Camera } from './renderer.ts'
 import { floorMoves, pose } from './poses.ts'
 
-export const guideLook = { frame: 84, definition: 84, build: 10, accent: 0 }
+export const guideLook = { frame: 94, definition: 77, build: 24, accent: 0 }
 export function makeCoach(base: Base, coach: Coach = 'Kai', personal?: Look) {
   if (coach === 'Kai' && !personal) return new Athlete(base, guideLook)
   const a = new Athlete(base, personal || { frame: 12, definition: 72, build: 17, accent: 0 })
@@ -38,6 +38,7 @@ export function makeCoach(base: Base, coach: Coach = 'Kai', personal?: Look) {
   return a
 }
 export function mainAngle(i: number): [number, number] {
+  if (i === 4) return [0, 0.015]
   if ([32, 48, 49].includes(i)) return [1.32, 1.08]
   if ([19, 23, 38, 11].includes(i)) return [1.18, 0.36]
   if (floorMoves.includes(i)) return [1.37, 0.19]
@@ -128,7 +129,7 @@ export function guideView(
     y1 = Math.max(y1, v + d)
   }
   const neck = close && [27, 28, 29].includes(i)
-  const arms = close && [3, 4, 5, 6, 7, 30, 33, 34, 35, 36, 47, 50, 52, 54].includes(i)
+  const arms = close && [3, 5, 6, 7, 30, 33, 34, 35, 36, 47, 50, 52, 54].includes(i)
   const legs = close && [15, 16, 17, 26, 44, 45, 46, 51].includes(i)
   const lo = neck ? 123 : arms ? ([34, 35, 36, 54, 52].includes(i) ? 95 : 68) : -100
   const hi = legs ? (i === 26 ? 98 : 67) : 400

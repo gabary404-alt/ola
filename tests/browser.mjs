@@ -3,7 +3,7 @@ import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 await mkdir('.test', { recursive: true })
-const app = await preview({ preview: { host: '127.0.0.1', port: 4173 } })
+const app = await preview({ preview: { host: '127.0.0.1', port: 4193, strictPort: false } })
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' })

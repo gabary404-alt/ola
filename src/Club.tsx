@@ -3,6 +3,7 @@ import { Shirt, Swords, Mountain, Camera, Music2, X, Timer, Play, Check } from '
 import { defaultLook, fits, worlds, hairStyles, skinColors, type Studio, type Look } from './anatomy'
 import { MovementGuide } from './Guide'
 import { moves, type Entry, type Round, score, units } from './training'
+import { Duel } from './Duel'
 import './club.css'
 
 type Props = {
@@ -117,7 +118,9 @@ function Wardrobe({ studio, save, close, current }: Props & { close: () => void 
   const [look, set] = useState<Look>(
     studio.trainer || {
       ...defaultLook,
-      frame: studio.coach === 'Nova' ? 12 : 88,
+      frame: studio.coach === 'Nova' ? 12 : 94,
+      definition: studio.coach === 'Nova' ? 72 : 77,
+      build: studio.coach === 'Nova' ? 17 : 24,
       hair: studio.coach === 'Nova' ? 'Bun' : 'Short',
       fit: studio.coach === 'Nova' ? 'Flare' : 'Midnight',
       scene: 'Studio',
@@ -265,22 +268,12 @@ function Race({
     const s = Math.round(ms / 1000 / amount)
     return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' /km'
   }
-  const outfit = studio.trainer
+
   const timed = running || mode
   const allow = !m.mobility && !m.timed && !m.weight
   return (
     <div className="stack">
-      {!running && (
-        <div className="clash">
-          {[0, 1].map((k) => (
-            <div key={k} inert>
-              <MovementGuide i={6} focus="Biceps" personal={outfit} coach={studio.coach || 'Kai'} />
-              <strong>{k ? 'GHOST' : 'YOU'}</strong>
-            </div>
-          ))}
-          <b>VS</b>
-        </div>
-      )}
+      {!running && <Duel studio={studio} />}
       <h3>{running ? 'Run your distance' : m.name}</h3>
       {!running && allow && (
         <div className="segmented">

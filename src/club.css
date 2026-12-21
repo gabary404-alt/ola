@@ -156,86 +156,51 @@
   font: inherit;
   letter-spacing: inherit;
 }
+
 .clash {
-  display: flex;
   position: relative;
-  background: radial-gradient(ellipse at 50% 65%, #9989fc, #201437 70%);
   border-radius: 20px;
+  background: #0b0920;
+  color: white;
   overflow: hidden;
-}
-.clash > div {
-  width: 50%;
   text-align: center;
-  color: #93ffe7;
-  padding-bottom: 16px;
-  letter-spacing: 3px;
-  animation: charge 0.72s cubic-bezier(0.2, 0.72, 0.17, 1);
 }
-.clash > div:nth-child(2) {
-  color: #fed28c;
-  animation-name: counter;
+.clash canvas {
+  aspect-ratio: 2/1;
+  touch-action: pan-y;
+  cursor: default;
+  display: block;
+  width: 100%;
+  height: auto;
 }
-.clash .player,
+.clash button,
+.clash span {
+  display: flex;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  align-items: center;
+  gap: 5px;
+  background: #140e28ba;
+  border: 1px solid #ffffff55;
+  padding: 8px 11px;
+  border-radius: 24px;
+  color: white;
+  font-size: 12px;
+}
+.club[aria-label='Ghost duel'] {
+  width: min(620px, 95vw);
+}
 .photogrid .player {
   min-height: 210px;
   border: 0;
-  background: transparent;
   pointer-events: none;
 }
-.clash .player .stage,
 .photogrid .player .stage {
   margin: 0;
 }
-.clash .player > :not(.stage),
 .photogrid .player > :not(.stage) {
   display: none;
-}
-.clash .player canvas {
-  filter: drop-shadow(0 0 9px #54ffe2);
-}
-.clash > div:first-child .player {
-  transform: scaleX(-1);
-}
-.clash > div:nth-child(2) canvas {
-  filter: drop-shadow(0 0 9px #ffa04e);
-}
-.clash > b {
-  position: absolute;
-  top: 45%;
-  left: 50%;
-  transform: translate(-50%, -50%) skew(-12deg);
-  font: 900 44px var(--display);
-  color: white;
-  text-shadow: 0 3px 12px #311a6d;
-  animation: strike 1.1s ease;
-}
-@keyframes strike {
-  0%,
-  47% {
-    opacity: 0;
-    scale: 2;
-  }
-  75% {
-    opacity: 1;
-    text-shadow: 0 0 35px #fff;
-    scale: 1.2;
-  }
-}
-@keyframes charge {
-  from {
-    transform: translateX(-110%);
-  }
-  80% {
-    transform: translateX(14%);
-  }
-}
-@keyframes counter {
-  from {
-    transform: translateX(110%);
-  }
-  80% {
-    transform: translateX(-14%);
-  }
 }
 .raceclock {
   display: grid;

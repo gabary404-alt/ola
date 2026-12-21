@@ -133,7 +133,9 @@ export function render(
       const diffuse = -0.49 * nx + 0.61 * ny + 0.62 * nz
       const spec = Math.max(0, -0.28 * nx + 0.36 * ny + 0.89 * nz)
       const rim = 1 - clamp(nz)
-      lum[i / 3] = 0.668 + 0.294 * diffuse + 0.195 * nz + 0.27 * rim ** 3 + 0.053 * spec ** 16
+      lum[i / 3] = isCoach
+        ? 0.57 + 0.41 * Math.max(-0.38, diffuse) + 0.15 * nz + 0.4 * rim ** 3 + 0.075 * spec ** 18
+        : 0.668 + 0.294 * diffuse + 0.195 * nz + 0.27 * rim ** 3 + 0.053 * spec ** 16
     }
     for (let f = 0; f < indices.length; f += 3) {
       const a0 = indices[f] * 3,
@@ -174,6 +176,10 @@ export function render(
                 : style.personal
                   ? personalKit(x0, y0, z0, tone, accent)
                   : kit(x0, y0, z0, nova)
+              if ((!style.personal || style.personal.fit) && y0 > 103 && y0 < 119 && Math.abs(x0) < 15) {
+                const fold = y0 - 0.22 * x0 * Math.sign(z0) - 0.012 * x0 * x0
+                tailoring *= 1 + 0.057 * Math.sin(1.56 * fold + 0.14 * z0) * Math.min(1, (119 - y0) / 7)
+              }
               if (trace && y0 < 150 && classify(x0, y0, z0) === trace) {
                 area = trace
                 base = style.personal ? 0xffb234 : 0x5d42fa
@@ -266,7 +272,25 @@ export function render(
     const scalp = vec(0, a.height - 5.8, a.joints.head.z + 0.18)
     const head = a.point('head', scalp)
     const bun = nova || style.hair === 'Bun'
-    if (style.hair !== 'Short')
+    if (isCoach && !bun && style.hair === 'Crop') {
+      solid(
+        sphere,
+        head.clone().add(vec(0, 0.86, -0.68).applyQuaternion(q)),
+        vec(7.57, 6.82, 9.2),
+        q,
+        0x221c20,
+        headId,
+      )
+      solid(
+        sphere,
+        head.clone().add(vec(-0.82, 3.4, 3.14).applyQuaternion(q)),
+        vec(6.51, 4.7, 6.13),
+        q,
+        0x2a2020,
+        headId,
+      )
+    }
+    if (bun || (!isCoach && style.hair !== 'Short'))
       solid(
         sphere,
         head,
@@ -301,7 +325,7 @@ export function render(
         headId,
       )
     }
-    if (!bun && style.hair !== 'Short')
+    if (!isCoach && !bun && style.hair !== 'Short')
       for (let j = 0; j < 14; j++) {
         const k = (j * Math.PI) / 7
         const offset = vec(
@@ -338,6 +362,11 @@ export function render(
                   : secondary
                 : 0
       const paint = (bone: typeof foot, y: number, z: number, size: V, tint: number) => {
+        if (isCoach) {
+          size.multiply(vec(0.91, 0.88, 0.95))
+          if (tint === 0x38baa8 || tint === 0x47d7bb) tint = 0x27293a
+          if (tint === 0xf2f5ff) tint = 0x42465a
+        }
         if (nova && (tint === 0x38baa8 || tint === 0x47d7bb)) tint = 0xf78267
         if (style.personal && (tint === 0x38baa8 || tint === 0x47d7bb)) tint = accent
         solid(

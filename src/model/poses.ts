@@ -157,16 +157,18 @@ function stance(r: Rig, i: number, p: number, side: number, breath: number) {
                   : 0
   const seatedNow = seated.includes(i)
   const lean = i === 39 ? 19 * p * side : 0
-  const shrug = i === 29 ? 16 * p : i === 30 ? -4 * p : 0
+  const relaxed = !seatedNow && ![27, 28, 29, 30, 53].includes(i)
+  const inhale = relaxed ? 0.78 * breath : 0
+  const shrug = i === 29 ? 16 * p : i === 30 ? -4 * p : i === 4 ? 4 + 2.1 * breath : i === 3 ? 5 * p : inhale
   r.torso(
-    bend,
+    bend - inhale,
     bend,
     lean,
     i === 27 ? 36 * p * side : 0,
     i === 28 ? 15 * p * side : 0,
-    0,
+    (i === 12 || i === 14 ? -9 * squat : 0) + inhale * 1.15,
     shrug,
-    i === 30 ? 6 - 19 * p : 0,
+    i === 30 ? 6 - 19 * p : i === 4 ? 3 + 2.3 * Math.cos(Math.PI * 2 * p * 0.5) : 0,
   )
   for (const s of sides) {
     const moving = side === s ? p : 0
@@ -210,8 +212,8 @@ function stance(r: Rig, i: number, p: number, side: number, breath: number) {
       const lift = i === 41 ? 78 * moving : 0
       r.leg(
         s,
-        direction(lift + 2, 0.046 * s),
-        direction(-2 - (i === 26 ? 92 * moving : 0), 0.04 * s),
+        direction(lift + 2, (i === 4 ? -0.022 : 0.046) * s),
+        direction(-2 - (i === 26 ? 92 * moving : 0), (i === 4 ? -0.014 : 0.04) * s),
         heel + toes + (i === 26 ? 35 * moving : 0),
         toes,
       )
@@ -233,14 +235,23 @@ function standingArms(r: Rig, i: number, p: number, side: number, t: number) {
     switch (i) {
       case 3:
       case 4: {
-        const circle = t * Math.PI * 2
+        const circle = t * Math.PI * 2 + s * 0.024
         const u =
-          i === 3 ? out(9 + p * 80, s, 0.07) : vec(s, Math.sin(circle) * 0.186, Math.cos(circle) * 0.186)
-        const v = i === 3 ? out(7 + p * 79, s, 0.22) : u
+          i === 3
+            ? out(9 + p * 80, s, 0.07)
+            : vec(s, Math.sin(circle) * 0.15 - 0.025, Math.cos(circle) * 0.15 + 0.02)
+        const v =
+          i === 3
+            ? out(7 + p * 79, s, 0.22)
+            : vec(s, Math.sin(circle - 0.14) * 0.195 + 0.018, Math.cos(circle - 0.14) * 0.195 + 0.102)
         r.arm(s, u, v, {
           dumbbell: i === 3,
           palm: i === 3 ? vec(-s * (1 - p), -p) : down,
-          curl: i === 4 ? 0 : 1,
+          dir:
+            i === 4
+              ? vec(s, Math.sin(circle - 0.24) * 0.21 + 0.035, Math.cos(circle - 0.24) * 0.21 + 0.08)
+              : undefined,
+          curl: i === 4 ? 0.055 : 1,
           bar: front,
         })
         break
@@ -267,8 +278,14 @@ function standingArms(r: Rig, i: number, p: number, side: number, t: number) {
       case 12:
       case 14:
       case 43: {
-        const u = direction(i === 43 ? 64 : 13 + 77 * p, s * 0.04)
-        r.arm(s, u, u, { palm: natural, curl: 0 })
+        const reach = i === 43 ? 64 : 6 + 78 * p
+        const u = direction(reach, s * 0.053),
+          v = direction(reach + 10 - 4 * p, s * 0.012)
+        r.arm(s, u, v, {
+          palm: vec(-s, -0.22 * p, 0.08),
+          curl: 0.14 - 0.07 * p,
+          dir: direction(reach + 7 - 4 * p),
+        })
         break
       }
       case 13:
@@ -370,7 +387,14 @@ export function pose(a: Athlete, i: number, t: number, deform = true) {
   a.reset()
   const cycle = alternating.includes(i) ? 2 * t : t,
     side = cycle < 1 ? 1 : -1
-  const p = (1 - Math.cos(2 * Math.PI * cycle)) / 2,
+  // Gravity and effort give the two halves of a rep slightly different durations.
+  const phase = 2 * Math.PI * cycle
+  const bias = [0, 1, 8, 12, 13, 21, 24, 25, 53].includes(i)
+    ? -0.18
+    : [3, 5, 6, 7, 15, 16, 18, 31, 33, 34].includes(i)
+      ? 0.14
+      : 0
+  const p = (1 - Math.cos(phase + bias * (1 - Math.cos(phase)))) / 2,
     breath = Math.sin(2 * Math.PI * t)
   if ([0, 1, 8, 9, 11, 40].includes(i)) press(r, i, p, side)
   else if ([2, 10, 21, 22, 38].includes(i)) onBack(r, i, p, side, breath)

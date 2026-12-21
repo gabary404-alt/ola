@@ -57,7 +57,7 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
   const redraw = useRef(true)
   const controls = useRef({ running, slow, close, trace, track })
   const closeUp = [
-    3, 4, 5, 6, 7, 15, 16, 17, 26, 27, 28, 29, 30, 33, 34, 35, 36, 44, 45, 46, 47, 50, 51, 52, 54,
+    3, 5, 6, 7, 15, 16, 17, 26, 27, 28, 29, 30, 33, 34, 35, 36, 44, 45, 46, 47, 50, 51, 52, 54,
   ].includes(i)
   useEffect(() => {
     controls.current = { running, slow, close, trace, track }

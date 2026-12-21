@@ -10,6 +10,8 @@ Build a workout by tapping a 3D body, train alongside a coach or your own avatar
 
 Open **Coach studio** on the body map to fit your coach, change the surroundings and preview a movement before saving. Kai starts in Midnight. Switch to Drift for a black tee and gathered trousers. Choose Piano for a gentle original arpeggio. The trainer appears in live exercise guides. Small library thumbnails show the base outfits.
 
+Use **Hear coach** in a workout to play its instructions with your browser’s voice. Voice availability varies by device. **Ghost duel** opens with a short 3D fist bump. Select the speaker replay button for a synthesized impact sound. With reduced motion enabled the duel starts on a still frame.
+
 **Ghost duel** compares sets with your previous workout. For untimed, unweighted rep exercises, Faster finish tracks your time for a fixed number of reps. **Run pace** calculates minutes per kilometre for a known distance you enter. It does not use GPS. Save a finish to set the next benchmark. **Stability** opens an editable three-stop route. Finish or cancel an existing route before starting another.
 
 **Photos** stores resized check-ins in IndexedDB for the current browser profile and OLA user. The first and latest photos appear alongside a designed Future me. Delete photos individually here. Anyone using the same guest profile can see its album. Photos and timed benchmarks stay on this device, even with cloud login. Clearing site data removes them. Use the same address and browser for these features.
