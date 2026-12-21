@@ -98,59 +98,37 @@
   display: block;
   font-size: 10px;
 }
-.player[data-scene='Mountains'] {
-  --land: url('/mountains.jpg');
+
+.player[data-scene] {
+  background: #10182d;
+  border-color: #496083;
 }
-.player[data-scene='Rain'] {
-  --land: url('/rain.jpg');
+.player[data-scene]:before {
+  display: none;
 }
-.player[data-scene='Snow'] {
-  --land: url('/snow.jpg');
+.player[data-scene] .player-tag {
+  color: #fff;
+  text-shadow: 0 1px 4px #000;
+  background: #06102466;
+  padding: 4px 8px;
+  border-radius: 12px;
+  top: 10px;
+  left: 9px;
 }
-.player[data-scene='Space'] {
-  --land: url('/space.jpg');
+.player[data-scene] .stage {
+  margin-top: 0;
 }
-.player[data-scene]:not([data-scene='Studio']) {
-  background:
-    linear-gradient(#100d344f, #fff1 42%, #110e326b),
-    var(--land) center/cover;
+.player[data-scene] .player-controls {
+  background: #121b30;
+  color: #e8edff;
 }
-.player[data-scene]:not([data-scene='Studio']) .player-tag {
+.player[data-scene] .player-controls button {
+  color: #fff;
+}
+.player[data-scene] .player-view button {
+  background: #111932aa;
   color: white;
-  text-shadow: 0 1px 3px #000;
-}
-.player[data-scene]:not([data-scene='Studio']) .player-controls {
-  background: #f6f4ffef;
-}
-.player[data-scene]:not([data-scene='Studio']) canvas {
-  filter: drop-shadow(0 2px 2px #1516289c) drop-shadow(0 0 1px white);
-}
-.player:is([data-scene='Snow'], [data-scene='Rain']):after {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(white 1px, transparent 2.8px) 0 0/67px 82px,
-    radial-gradient(#fff9 1px, transparent 2px) 0 0/29px 59px;
-  animation: flakes 5s linear infinite;
-}
-.player[data-scene='Rain']:after {
-  background: linear-gradient(108deg, transparent 45%, #fff6 49%, transparent 53%) 0 0/22px 37px;
-  animation: rainfall 0.45s linear infinite;
-  opacity: 0.55;
-}
-@keyframes flakes {
-  to {
-    background-position:
-      67px 164px,
-      -29px 177px;
-  }
-}
-@keyframes rainfall {
-  to {
-    background-position: -22px 74px;
-  }
+  border: 1px solid #ffffff42;
 }
 .challenge {
   font: inherit;
@@ -159,37 +137,50 @@
 
 .clash {
   position: relative;
-  border-radius: 20px;
-  background: #0b0920;
+  aspect-ratio: 2;
+  background: #08091b;
   color: white;
   overflow: hidden;
-  text-align: center;
+  border-radius: 18px;
 }
-.clash canvas {
-  aspect-ratio: 2/1;
-  touch-action: pan-y;
-  cursor: default;
+.clash video,
+.clash img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
 }
-.clash button,
-.clash span {
+.clash:fullscreen {
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+}
+.duel-tools {
   display: flex;
-  position: absolute;
-  top: 10px;
-  right: 10px;
+  gap: 7px;
   align-items: center;
-  gap: 5px;
-  background: #140e28ba;
-  border: 1px solid #ffffff55;
-  padding: 8px 11px;
-  border-radius: 24px;
-  color: white;
+  margin-top: 6px;
+  color: var(--muted);
   font-size: 12px;
+  font-weight: 700;
+}
+.duel-tools span {
+  margin-right: auto;
+}
+.duel-tools button {
+  width: 32px;
+  height: 32px;
+  background: var(--soft);
+  border-radius: 50%;
+  color: var(--violet);
+  display: grid;
+  place-items: center;
+}
+.duel-tools svg {
+  width: 15px;
 }
 .club[aria-label='Ghost duel'] {
-  width: min(620px, 95vw);
+  width: min(660px, 95vw);
 }
 .photogrid .player {
   min-height: 210px;

@@ -168,6 +168,7 @@ function Explorer({ base, look, zone, select, week, compact, route, kit }: ViewP
         Math.max(1, Math.round(w * scale)),
         Math.max(1, Math.round(h * scale)),
         {
+          scanner: !compact,
           selected: zone,
           week: week ?? (route ? new Set(route) : undefined),
           planning: !!route,
@@ -294,7 +295,17 @@ function Explorer({ base, look, zone, select, week, compact, route, kit }: ViewP
         ))}
       </div>
       <div className="field">
-        <div className="rings" />
+        {!compact && defaultView && (
+          <>
+            <div className="gantry" aria-hidden="true">
+              <i />
+              <i />
+            </div>
+            <div className="plinth" aria-hidden="true">
+              <i />
+            </div>
+          </>
+        )}
         {defaultView && <div className="floor" />}
         <canvas
           ref={canvas}
@@ -349,6 +360,9 @@ function Explorer({ base, look, zone, select, week, compact, route, kit }: ViewP
             e.preventDefault()
           }}
         />
+        {!compact && defaultView && !reduced() && (
+          <div key={zone + '-' + rear} className="scan-beam" aria-hidden="true" />
+        )}
         {showPins &&
           pins.map((p) => {
             const edge = p.right ? w - w * 0.15 : w * 0.15
@@ -364,8 +378,8 @@ function Explorer({ base, look, zone, select, week, compact, route, kit }: ViewP
                 <svg className="map-line" width={w} height={h} style={{ top: -p.top }} aria-hidden="true">
                   <path
                     d={'M ' + edge + ' ' + p.top + ' H ' + handle + ' L ' + p.x + ' ' + p.y}
-                    stroke={active ? colour : '#a39dc3'}
-                    strokeWidth={active ? 2 : 1.35}
+                    stroke={active ? '#a1fcff' : '#aac5ed99'}
+                    strokeWidth={active ? 1.8 : 1}
                     fill="none"
                   />
                   <circle cx={p.x} cy={p.y} r="9" fill={active ? colour : '#9591b3'} opacity=".22" />

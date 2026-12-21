@@ -71,6 +71,14 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
       visible = true
     let local: ReturnType<typeof guidePainter> | undefined
     const canvas = frame.current!
+    const world = personal?.scene || 'Studio'
+    const image = new Image()
+    image.onload = () => {
+      redraw.current = true
+    }
+    image.src = '/scenes/' + world.toLowerCase() + '.jpg'
+    const still = matchMedia('(prefers-reduced-motion: reduce)')
+    let weatherTime = 0
     const resize = new ResizeObserver(() => {
       redraw.current = true
     })
@@ -83,7 +91,7 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
     function receive(s: Scene) {
       pending = false
       if (!live) return
-      paintScene(canvas, s)
+      paintScene(canvas, s, { world, image, time: weatherTime })
       show(true)
       onLoad?.(true)
       canvas.dataset.ready = 'true'
@@ -121,6 +129,7 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
           const advancing = playhead ? playhead.current !== time.current : running
           if (!playhead && running)
             time.current = (time.current + delta / (1000 * speedOf(i) * (slow ? 2 : 1))) % 1
+          if (!still.matches && advancing) weatherTime += delta / 1000
           if (pending || (!redraw.current && (!advancing || now - painted < 32))) return
           if (playhead) time.current = playhead.current
           const w = canvas.clientWidth,
@@ -171,6 +180,8 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
     personal?.hair,
     personal?.skin,
     personal?.fit,
+    personal?.human,
+    personal?.scene,
   ])
   useEffect(() => {
     if (!big) return

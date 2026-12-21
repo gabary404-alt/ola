@@ -1,3 +1,4 @@
+import { place } from './weather.ts'
 import { vec, smooth, type Base } from './skin.ts'
 import type { Coach, Focus, Look } from '../anatomy.ts'
 import { guideBounds, makeCoach, guideView, origin } from './camera.ts'
@@ -20,6 +21,9 @@ export type Scene = {
   rgba: Uint8ClampedArray
   width: number
   height: number
+  pitch: number
+  yaw: number
+  low: boolean
   footprint: number[]
   mat: number[]
   shade: number[][]
@@ -49,6 +53,10 @@ export function guidePainter(base: Base, i: number, coach: Coach = 'Kai', person
     const id = [yaw, pitch, w / h, close, trace].join('/')
     if (id !== key) {
       view = guideView(samples, i, w / h, yaw, pitch, close, trace)
+      if (!trace && !(close && [27, 28, 29, 34, 35, 36, 54].includes(i))) {
+        view.height *= floorMoves.includes(i) ? 1.08 : 1.12
+        view.dy = (view.dy || 0) + view.height * (floorMoves.includes(i) ? -0.05 : 0.012)
+      }
       key = id
     }
     const lines = track ? projectTracks((trajectories ??= trackPoints(a, i)), view, w, h, t) : undefined
@@ -70,7 +78,14 @@ export function guidePainter(base: Base, i: number, coach: Coach = 'Kai', person
       view,
       w,
       h,
-      { coach: true, nova: !personal && coach === 'Nova', personal, hair: personal?.hair, trace },
+      {
+        scene: personal?.scene || 'Studio',
+        coach: true,
+        nova: !personal && coach === 'Nova',
+        personal,
+        hair: personal?.hair,
+        trace,
+      },
       quick,
     )
     const screen = (x: number, y: number, z: number) => project(x, y, z, view, w, h).slice(0, 2)
@@ -125,11 +140,27 @@ export function guidePainter(base: Base, i: number, coach: Coach = 'Kai', person
         v = screen(0, floor + 1, stage.wall)
       wall = [u[0] - b[0], u[1] - b[1], v[0] - b[0], v[1] - b[1], ...b]
     }
-    return { rgba, width: w, height: h, footprint, shade, mat, wall, lines }
+    return {
+      rgba,
+      width: w,
+      height: h,
+      pitch,
+      yaw,
+      low: floorMoves.includes(i),
+      footprint,
+      shade,
+      mat,
+      wall,
+      lines,
+    }
   }
 }
 // Project the mat, contact shadows and wall in exactly the same camera as the athlete.
-export function paintScene(canvas: HTMLCanvasElement, s: Scene) {
+export function paintScene(
+  canvas: HTMLCanvasElement,
+  s: Scene,
+  space?: { world: NonNullable<Look['scene']>; image: HTMLImageElement; time: number },
+) {
   const { width: w, height: h, rgba, footprint, shade, mat, wall } = s
   if (canvas.width !== w) canvas.width = w
   if (canvas.height !== h) canvas.height = h
@@ -167,8 +198,8 @@ export function paintScene(canvas: HTMLCanvasElement, s: Scene) {
     }
     if (mat.length) {
       const [x, z, width, length] = mat
-      c.fillStyle = '#d2cced'
-      c.strokeStyle = '#bab4da'
+      c.fillStyle = space ? '#17223af0' : '#d2cced'
+      c.strokeStyle = space ? '#86bde1a6' : '#bab4da'
       c.lineWidth = 1
       c.beginPath()
       c.roundRect(x - width / 2, z - length / 2, width, length, 6)
@@ -177,6 +208,7 @@ export function paintScene(canvas: HTMLCanvasElement, s: Scene) {
     }
   }
   c.restore()
+  if (space) place(canvas, s, space.world, space.image, space.time)
   if (s.lines?.length) drawTracks(c, s.lines, w / canvas.clientWidth)
   canvas.dataset.paths = String(s.lines?.length ?? 0)
 }

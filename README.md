@@ -10,7 +10,7 @@ Build a workout by tapping a 3D body, train alongside a coach or your own avatar
 
 Open **Coach studio** on the body map to fit your coach, change the surroundings and preview a movement before saving. Kai starts in Midnight. Switch to Drift for a black tee and gathered trousers. Choose Piano for a gentle original arpeggio. The trainer appears in live exercise guides. Small library thumbnails show the base outfits.
 
-Use **Hear coach** in a workout to play its instructions with your browser’s voice. Voice availability varies by device. **Ghost duel** opens with a short 3D fist bump. Select the speaker replay button for a synthesized impact sound. With reduced motion enabled the duel starts on a still frame.
+Use **Hear coach** in a workout to play its instructions with your browser’s voice. Voice availability varies by device. **Ghost duel** opens with a five-second silent [film](public/glance.mp4). With reduced motion enabled the supplied reference still replaces the video. [Meeting walkthrough](docs/Meeting.md) · [Training sources](docs/Training.md) · [Environment production](docs/Scenes.md). Use the moon button for dark mode. Echo is the default coach style. Select Human in Coach studio to customize hair and skin.
 
 **Ghost duel** compares sets with your previous workout. For untimed, unweighted rep exercises, Faster finish tracks your time for a fixed number of reps. **Run pace** calculates minutes per kilometre for a known distance you enter. It does not use GPS. Save a finish to set the next benchmark. **Stability** opens an editable three-stop route. Finish or cancel an existing route before starting another.
 
@@ -18,7 +18,7 @@ Use **Hear coach** in a workout to play its instructions with your browser’s v
 
 [Launch graphics, captions and video ideas](brand/launch.md) · Rebuild with `npm run brand`. Test the production build with `npm run test:club` in Chrome.
 
-Training space photos under the [Unsplash license](https://unsplash.com/license) · [mountains](https://images.unsplash.com/photo-1470770841072-f978cf4d019e) · [snow](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b) · [rain](https://images.unsplash.com/photo-1441974231531-c6227db76b6e) · [space](https://images.unsplash.com/photo-1475274047050-1d0c0975c63e).
+The previous prototype used training space photos under the [Unsplash license](https://unsplash.com/license) · [mountains](https://images.unsplash.com/photo-1470770841072-f978cf4d019e) · [snow](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b) · [rain](https://images.unsplash.com/photo-1441974231531-c6227db76b6e) · [space](https://images.unsplash.com/photo-1475274047050-1d0c0975c63e).
 
 ## Start here
 

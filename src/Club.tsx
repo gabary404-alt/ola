@@ -5,6 +5,9 @@ import { MovementGuide } from './Guide'
 import { moves, type Entry, type Round, score, units } from './training'
 import { Duel } from './Duel'
 import './club.css'
+import { Face, Routines } from './Routines'
+import { ListChecks, Smile } from 'lucide-react'
+import type { Stop } from './journal'
 
 type Props = {
   studio: Studio
@@ -13,9 +16,12 @@ type Props = {
   log: Entry[]
   current: Round
   start: (r: Round) => void
+  gear: boolean
+  busy: boolean
+  plan: (s: Stop[]) => void
   balance: () => void
 }
-const tools = ['Coach studio', 'Ghost duel', 'Run pace', 'Photos'] as const
+const tools = ['Coach studio', 'Ghost duel', 'Run pace', 'Photos', 'Plans', 'Face reset'] as const
 type Panel = (typeof tools)[number]
 export function Club(p: Props) {
   const [panel, open] = useState<Panel>()
@@ -66,7 +72,7 @@ export function Club(p: Props) {
     <>
       <div className="clubbar">
         {tools.map((t, k) => {
-          const Icon = [Shirt, Swords, Timer, Camera][k]
+          const Icon = [Shirt, Swords, Timer, Camera, ListChecks, Smile][k]
           return (
             <button key={t} onClick={() => open(t)}>
               <Icon size={17} />
@@ -103,6 +109,18 @@ export function Club(p: Props) {
           <h2>{panel}</h2>
           {panel === 'Coach studio' ? (
             <Wardrobe {...p} close={close} />
+          ) : panel === 'Plans' ? (
+            <Routines
+              focus={p.current.focus || 'Chest'}
+              gear={p.gear}
+              busy={p.busy}
+              plan={(s) => {
+                p.plan(s)
+                close()
+              }}
+            />
+          ) : panel === 'Face reset' ? (
+            <Face />
           ) : panel === 'Photos' ? (
             <Photos {...p} />
           ) : (
@@ -176,26 +194,38 @@ function Wardrobe({ studio, save, close, current }: Props & { close: () => void 
           </select>
         </label>
         <div className="segmented">
-          {hairStyles.map((hair) => (
-            <button key={hair} aria-pressed={hair === look.hair} onClick={() => set({ ...look, hair })}>
-              {hair}
-            </button>
-          ))}
+          <button aria-pressed={!look.human} onClick={() => set({ ...look, human: false })}>
+            Echo
+          </button>
+          <button aria-pressed={!!look.human} onClick={() => set({ ...look, human: true })}>
+            Human
+          </button>
         </div>
-        <div className="pair colors">
-          <b>Skin</b>
-          {skinColors.map((c, k) => (
-            <button
-              key={k}
-              aria-label={'Coach tone ' + (k + 1)}
-              aria-pressed={look.skin === k}
-              onClick={() => set({ ...look, skin: k })}
-              style={{ background: c }}
-            >
-              {look.skin === k && <Check size={16} />}
-            </button>
-          ))}
-        </div>
+        {look.human && (
+          <>
+            <div className="segmented">
+              {hairStyles.map((hair) => (
+                <button key={hair} aria-pressed={hair === look.hair} onClick={() => set({ ...look, hair })}>
+                  {hair}
+                </button>
+              ))}
+            </div>
+            <div className="pair colors">
+              <b>Skin</b>
+              {skinColors.map((c, k) => (
+                <button
+                  key={k}
+                  aria-label={'Coach tone ' + (k + 1)}
+                  aria-pressed={look.skin === k}
+                  onClick={() => set({ ...look, skin: k })}
+                  style={{ background: c }}
+                >
+                  {look.skin === k && <Check size={16} />}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         {(['frame', 'definition', 'build'] as const).map((k) => (
           <label className="slider pair" key={k}>
             {k[0].toUpperCase() + k.slice(1)}
@@ -226,7 +256,6 @@ function Wardrobe({ studio, save, close, current }: Props & { close: () => void 
 
 type Result = { time: number; date: number }
 function Race({
-  studio,
   log,
   current,
   start,
@@ -273,7 +302,7 @@ function Race({
   const allow = !m.mobility && !m.timed && !m.weight
   return (
     <div className="stack">
-      {!running && <Duel studio={studio} />}
+      {!running && <Duel />}
       <h3>{running ? 'Run your distance' : m.name}</h3>
       {!running && allow && (
         <div className="segmented">

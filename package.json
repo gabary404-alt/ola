@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "test:club":"node tests/club.mjs",
+    "duel": "node scripts/duel.mjs",
     "brand":"node scripts/brand.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:highlight": "node tests/highlight.mjs",

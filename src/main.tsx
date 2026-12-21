@@ -8,6 +8,8 @@ import {
   ChevronRight,
   Dumbbell,
   History,
+  Moon,
+  Sun,
   Map,
   Orbit,
   Route as Trail,
@@ -52,6 +54,7 @@ import {
 import { db, guest, read, update, type Athlete, type Data } from './storage'
 import { Club } from './Club'
 import { Workout } from './Workout'
+import './premiere.css'
 import { Settings } from './Settings'
 import { Replay } from './Replay'
 import { RouteBuilder } from './Route'
@@ -71,6 +74,35 @@ function App() {
     return () => data.subscription.unsubscribe()
   }, [])
   return user ? <Home user={user} key={user.id} /> : <p className="center">Opening OLA…</p>
+}
+function Theme() {
+  const [night, set] = useState(() => {
+    try {
+      return localStorage.getItem('ola-theme') === 'dark'
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = night ? 'dark' : 'light'
+  }, [night])
+  return (
+    <button
+      className="iconbtn"
+      aria-label={night ? 'Use light mode' : 'Use dark mode'}
+      title={night ? 'Use light mode' : 'Use dark mode'}
+      onClick={() => {
+        try {
+          localStorage.setItem('ola-theme', night ? 'light' : 'dark')
+        } catch {
+          /* The switch can still work for this visit. */
+        }
+        set(!night)
+      }}
+    >
+      {night ? <Sun /> : <Moon />}
+    </button>
+  )
 }
 function Home({ user }: { user: Athlete }) {
   const [data, setData] = useState<Data>(),
@@ -314,6 +346,7 @@ function Home({ user }: { user: Athlete }) {
             })}
           </nav>
           <div className="account">
+            <Theme />
             <button className="iconbtn" title="Training preferences" onClick={() => edit(true)}>
               <Settings2 />
             </button>
@@ -377,6 +410,17 @@ function Home({ user }: { user: Athlete }) {
             current={{ i: selected, focus: zone }}
             log={log}
             start={start}
+            gear={profile.gear}
+            busy={!!route}
+            plan={(stops) => {
+              keepRoute({ started: false, completed: [], stops })
+              pick(stops[0].focus)
+              choose(stops[0].i)
+              turn((n) => n + 1)
+              requestAnimationFrame(() =>
+                document.querySelector('.itinerary')?.scrollIntoView({ block: 'nearest' }),
+              )
+            }}
             balance={() => {
               if (route) {
                 document.querySelector('.itinerary')?.scrollIntoView()
@@ -445,7 +489,7 @@ function Home({ user }: { user: Athlete }) {
                 >
                   {route ? 'View route' : 'Train ' + zone.toLowerCase()} <ChevronDown size={16} />
                 </button>
-                <img src="/ghost.svg" alt="Ghost waving" />
+                <img src="/glance.jpg" alt="" />
               </section>
               {route ? (
                 <RouteBuilder

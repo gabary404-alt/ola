@@ -5,6 +5,23 @@ import { outfit, atlasFabric, classify, id, kit, panelShade, personalKit } from 
 import type { Stage } from './rig.ts'
 export type Camera = { yaw: number; pitch: number; center: V; height: number; dx?: number; dy?: number }
 export type Layers = {
+  // The offline portrait renderer shades the same skinned mesh at film resolution.
+  portrait?: {
+    look: number
+    shade: (
+      data: Uint8ClampedArray,
+      index: number,
+      x: number,
+      y: number,
+      z: number,
+      nx: number,
+      ny: number,
+      nz: number,
+      material?: number,
+    ) => void
+  }
+  scene?: Look['scene']
+  scanner?: boolean
   selected?: Focus
   week?: Set<Focus>
   accent?: number
@@ -17,6 +34,21 @@ export type Layers = {
   personal?: Look
 }
 export type Surface = { width: number; height: number; rgba: Uint8ClampedArray; ids: Uint8Array }
+const visor = new SphereGeometry(1, 64, 40)
+// Shape a continuous, tapered jaw and a smooth brow for the Echo shell.
+const shell = visor.attributes.position
+for (let k = 0; k < shell.count; k++) {
+  const y = shell.getY(k),
+    jaw = Math.max(0, -y)
+  shell.setXYZ(
+    k,
+    shell.getX(k) * (1 - 0.23 * jaw ** 1.65),
+    y - 0.12 * jaw * jaw,
+    shell.getZ(k) * (1 - 0.15 * jaw * jaw) + 0.295 * jaw ** 2,
+  )
+}
+visor.computeVertexNormals()
+const visorTint = 0x111428
 const sphere = new SphereGeometry(1, 16, 12),
   block = new BoxGeometry(1, 1, 1),
   cylinder = new CylinderGeometry(1, 1, 1, 18)
@@ -93,10 +125,17 @@ export function render(
   const week = style.week && new Set([...style.week].map((z) => areas.indexOf(z) + 1))
   const isCoach = !!style.coach
   const nova = !!style.nova
+  const echo = isCoach && !style.personal?.human && (!style.personal || !!style.personal.fit)
+  const visorPoint = vec()
+  const inverse = a.bones.head.q.clone().invert()
   const trace = style.trace ? id[style.trace] : 0
   const accent = palette[style.personal?.accent ?? style.accent ?? 0] || palette[0]
   const secondary = style.planning && accent === palette[1] ? 0x8863f7 : 0x13b7a3
-  const tone = complexions[style.personal?.skin ?? 2]
+  const tone = echo
+    ? nova || style.personal?.fit === 'Flare'
+      ? 0x92244f
+      : 0x267eb8
+    : complexions[style.personal?.skin ?? 2]
   const ca = Math.cos(view.yaw),
     sa = Math.sin(view.yaw),
     cp = Math.cos(view.pitch),
@@ -141,6 +180,14 @@ export function render(
       const a0 = indices[f] * 3,
         b = indices[f + 1] * 3,
         c = indices[f + 2] * 3
+      if (
+        echo &&
+        color === undefined &&
+        reference[a0 + 1] > 150 &&
+        reference[b + 1] > 150 &&
+        reference[c + 1] > 150
+      )
+        continue
       const x = p[a0],
         y = p[a0 + 1],
         u = p[b] - x,
@@ -163,6 +210,50 @@ export function render(
             idx = j * w + i
           if (z <= depth[idx]) continue
           depth[idx] = z
+          if (color === visorTint) {
+            const component = (k: number) => q * norm[a0 + k] + t * norm[b + k] + r * norm[c + k]
+            const m = visorPoint.set(component(0), component(1), component(2)).applyQuaternion(inverse)
+            const left = m.x < 0 ? -1 : 1
+            const gaze = style.portrait?.look ?? 0
+            const ex = m.x - 0.395 * left - gaze
+            const ey = m.y + 0.038 - left * ex * 0.39
+            const size = style.portrait ? 0.212 : 0.245
+            const distance = (ex / size) ** 2 + (ey / (size * (style.portrait ? 0.245 : 0.4))) ** 2
+            if (m.z > 0.42 && distance < 10) {
+              const light = Math.exp(-distance * 0.5)
+              if (distance < 1 || style.portrait) {
+                const v = 0.92 + 0.08 * light
+                if (distance < 1) {
+                  pixels[idx * 4] = style.portrait ? 44 + v * 230 : 169
+                  pixels[idx * 4 + 1] = style.portrait ? v * 248 : 248
+                  pixels[idx * 4 + 2] = style.portrait ? 75 + v * 175 : 255
+                  pixels[idx * 4 + 3] = 255
+                  continue
+                }
+              }
+            }
+          }
+          if (style.portrait) {
+            const normal = (k: number) => q * norm[a0 + k] + t * norm[b + k] + r * norm[c + k]
+            const ref = (k: number) =>
+              color === undefined ? q * reference[a0 + k] + t * reference[b + k] + r * reference[c + k] : 0
+            const xx = normal(0),
+              yy = normal(1),
+              zz = normal(2),
+              d = zz * ca - xx * sa
+            style.portrait.shade(
+              pixels,
+              idx * 4,
+              ref(0),
+              ref(1),
+              ref(2),
+              xx * ca + zz * sa,
+              yy * cp - d * sp,
+              d * cp + yy * sp,
+              color,
+            )
+            continue
+          }
           let base = color,
             area = solidId,
             tailoring = 1
@@ -175,11 +266,27 @@ export function render(
                 ? outfit(x0, y0, z0, tone, style.personal.fit)
                 : style.personal
                   ? personalKit(x0, y0, z0, tone, accent)
-                  : kit(x0, y0, z0, nova)
+                  : echo
+                    ? outfit(x0, y0, z0, tone, nova ? 'Flare' : 'Midnight')
+                    : kit(x0, y0, z0, nova)
               if ((!style.personal || style.personal.fit) && y0 > 103 && y0 < 119 && Math.abs(x0) < 15) {
                 const fold = y0 - 0.22 * x0 * Math.sign(z0) - 0.012 * x0 * x0
                 tailoring *= 1 + 0.057 * Math.sin(1.56 * fold + 0.14 * z0) * Math.min(1, (119 - y0) / 7)
               }
+              if (
+                !echo &&
+                style.hair === 'Shaved' &&
+                y0 > 151 &&
+                Math.abs(x0) < 9 &&
+                (base === 0x221f2c ||
+                  base === 0x201b31 ||
+                  base === 0x2d2525 ||
+                  base === 0x1b181c ||
+                  base === 0x241e21 ||
+                  y0 > 165 ||
+                  z0 < 9)
+              )
+                base = tone
               if (trace && y0 < 150 && classify(x0, y0, z0) === trace) {
                 area = trace
                 base = style.personal ? 0xffb234 : 0x5d42fa
@@ -187,6 +294,11 @@ export function render(
             } else {
               area = classify(x0, y0, z0)
               base = atlasFabric(x0, y0, z0, area)
+              if (area === id.Neck && y0 > 149) {
+                if (style.hair === 'Shaved' && (base === 0x59557b || base === 0x8e88ce)) base = 0xc8c9df
+                else if (base === 0x8e88ce) base = 0xc8c9df
+                else if (base === 0x59557b) base = 0x233253
+              }
               tailoring = panelShade(x0, y0, z0, area)
               if (area !== id.Neck || y0 < 150) {
                 if (style.journey && area === selected)
@@ -205,6 +317,15 @@ export function render(
           ids[idx] = area
           const l = (q * lum[a0 / 3] + t * lum[b / 3] + r * lum[c / 3]) * tailoring
           const spec = Math.max(0, l - 1) * 65
+          if (color === visorTint) {
+            const shine = Math.max(0, (l - 0.66) * 1.9)
+            const red = nova || style.personal?.fit === 'Flare'
+            pixels[idx * 4] = 11 + shine * (red ? 152 : 31)
+            pixels[idx * 4 + 1] = 16 + shine * (red ? 48 : 94)
+            pixels[idx * 4 + 2] = 41 + shine * (red ? 69 : 163)
+            pixels[idx * 4 + 3] = 255
+            continue
+          }
           pixels[idx * 4] = (base >> 16) * l + spec
           pixels[idx * 4 + 1] = ((base >> 8) & 255) * l + spec
           pixels[idx * 4 + 2] = (base & 255) * (0.91 * l + 0.09) + spec
@@ -249,99 +370,96 @@ export function render(
     const q = a.bones.head.q,
       eyes = a.joints
     const headId = isCoach ? 0 : id.Neck
-    for (const side of ['eye_r', 'eye_l']) {
-      const pt = a.point('head', eyes[side])
-      solid(sphere, pt, vec(1.31, 1.23, 1.31), q, isCoach ? 0xf6e6db : 0xf0f0ff, headId)
+    if (echo) {
+      const center = a.bones.head.p.clone().add(vec(0, 2, 0.26).applyQuaternion(q))
       solid(
-        sphere,
-        pt.clone().add(vec(0, 0, 1.19).applyQuaternion(q)),
-        vec(0.6, 0.59, 0.22),
-        q,
-        isCoach ? 0x2c1c25 : 0x504b76,
+        visor,
+        a.bones.neck_01.p.clone().lerp(a.bones.head.p, 0.48),
+        vec(5.38, 8.1, 5.64),
+        a.bones.neck_01.q,
+        echo ? tone : visorTint,
         headId,
       )
-      solid(
-        sphere,
-        pt.clone().add(vec(-0.21, 0.19, 1.39).applyQuaternion(q)),
-        vec(0.1, 0.1, 0.05),
-        q,
-        0xfffcf8,
-        headId,
-      )
-    }
-    const scalp = vec(0, a.height - 5.8, a.joints.head.z + 0.18)
-    const head = a.point('head', scalp)
-    const bun = nova || style.hair === 'Bun'
-    if (isCoach && !bun && style.hair === 'Crop') {
-      solid(
-        sphere,
-        head.clone().add(vec(0, 0.86, -0.68).applyQuaternion(q)),
-        vec(7.57, 6.82, 9.2),
-        q,
-        0x221c20,
-        headId,
-      )
-      solid(
-        sphere,
-        head.clone().add(vec(-0.82, 3.4, 3.14).applyQuaternion(q)),
-        vec(6.51, 4.7, 6.13),
-        q,
-        0x2a2020,
-        headId,
-      )
-    }
-    if (bun || (!isCoach && style.hair !== 'Short'))
-      solid(
-        sphere,
-        head,
-        nova ? vec(8.42, 7.47, 10.05) : vec(7.76, 7.4, 9.3),
-        q,
-        isCoach ? 0x292234 : 0x59557b,
-        headId,
-      )
-    if (bun) {
-      solid(
-        sphere,
-        head.clone().add(vec(0, -1.7, -0.85).applyQuaternion(q)),
-        vec(8.6, 1.9, 10.12),
-        q,
-        nova ? 0xffcb70 : style.personal ? 0x97f5e2 : 0x9286c7,
-        headId,
-      )
-      solid(
-        sphere,
-        head.clone().add(vec(0, 2.1, -7.8).applyQuaternion(q)),
-        vec(4.55, 4.55, 4.4),
-        q,
-        nova ? 0xba4975 : style.personal ? accent : 0x9186c7,
-        headId,
-      )
-      solid(
-        sphere,
-        head.clone().add(vec(0, 4.6, -10.65).applyQuaternion(q)),
-        vec(5.35, 5.5, 5.51),
-        q,
-        isCoach ? 0x211c2b : 0x59557b,
-        headId,
-      )
-    }
-    if (!isCoach && !bun && style.hair !== 'Short')
-      for (let j = 0; j < 14; j++) {
-        const k = (j * Math.PI) / 7
-        const offset = vec(
-          5.35 * Math.cos(k),
-          2.95 + 1.05 * Math.sin(k) + 0.4 * Math.cos(k * 3),
-          6.42 * Math.sin(k),
+      solid(visor, center, vec(7.86, 10.28, 9.58), q, visorTint, headId)
+    } else {
+      for (const side of ['eye_r', 'eye_l']) {
+        const pt = a.point('head', eyes[side])
+        const look = style.portrait?.look ?? 0
+        solid(sphere, pt, vec(1.31, 1.23, 1.31), q, isCoach ? 0xf6e6db : 0xf0f0ff, headId)
+        solid(
+          sphere,
+          pt.clone().add(vec(look, 0.035, Math.sqrt(1.19 ** 2 - look ** 2)).applyQuaternion(q)),
+          vec(0.6, 0.59, 0.22),
+          q,
+          isCoach ? 0x2c1c25 : 0x504b76,
+          headId,
         )
         solid(
           sphere,
-          head.clone().add(offset.applyQuaternion(q)),
-          vec(2.65, 2.96, 2.81),
+          pt.clone().add(vec(look - 0.21, 0.19, Math.sqrt(1.39 ** 2 - look ** 2)).applyQuaternion(q)),
+          vec(0.1, 0.1, 0.05),
           q,
-          isCoach ? (j % 3 ? 0x30273a : 0x35293e) : 0x5c597e,
+          0xfffcf8,
           headId,
         )
       }
+      const scalp = vec(0, a.height - 5.8, a.joints.head.z + 0.18)
+      const head = a.point('head', scalp)
+      const bun = nova || style.hair === 'Bun'
+      if (!bun && style.hair === 'Crop') {
+        solid(
+          sphere,
+          head.clone().add(vec(0, 0.86, -0.68).applyQuaternion(q)),
+          vec(7.57, 6.82, 9.2),
+          q,
+          isCoach ? 0x221c20 : 0x233253,
+          headId,
+        )
+        solid(
+          sphere,
+          head.clone().add(vec(-0.82, 3.4, 3.14).applyQuaternion(q)),
+          vec(6.51, 4.7, 6.13),
+          q,
+          isCoach ? 0x2a2020 : 0x344565,
+          headId,
+        )
+      }
+      if (bun)
+        solid(
+          sphere,
+          head,
+          nova ? vec(8.42, 7.47, 10.05) : vec(7.76, 7.4, 9.3),
+          q,
+          isCoach ? 0x292234 : 0x59557b,
+          headId,
+        )
+      if (bun) {
+        solid(
+          sphere,
+          head.clone().add(vec(0, -1.7, -0.85).applyQuaternion(q)),
+          vec(8.6, 1.9, 10.12),
+          q,
+          nova ? 0xffcb70 : style.personal ? 0x97f5e2 : 0x9286c7,
+          headId,
+        )
+        solid(
+          sphere,
+          head.clone().add(vec(0, 2.1, -7.8).applyQuaternion(q)),
+          vec(4.55, 4.55, 4.4),
+          q,
+          nova ? 0xba4975 : style.personal ? accent : 0x9186c7,
+          headId,
+        )
+        solid(
+          sphere,
+          head.clone().add(vec(0, 4.6, -10.65).applyQuaternion(q)),
+          vec(5.35, 5.5, 5.51),
+          q,
+          isCoach ? 0x211c2b : 0x59557b,
+          headId,
+        )
+      }
+    }
     for (const f of ['_l', '_r']) {
       const foot = a.bones['foot' + f],
         toe = a.bones['ball' + f]
@@ -416,6 +534,35 @@ export function render(
     pixels[i * 4] *= mult
     pixels[i * 4 + 1] *= mult
     pixels[i * 4 + 2] *= 0.84 * mult + 0.16
+    if (style.scene && !trace) {
+      const night = style.scene === 'Rain' || style.scene === 'Space'
+      const cold = night || style.scene === 'Snow'
+      const offset = Math.max(1, Math.round(s * 1.06))
+      const left = depth[i - offset] < -1e7 ? 1 : 0,
+        right = depth[i + offset] < -1e7 ? 1 : 0
+      const light = depth[i - offset * w] < -1e7 ? 0.42 : 0
+      const key = 0.61 * left + 0.54 * light
+      pixels[4 * i] =
+        pixels[4 * i] * (night ? 0.82 : 1.036) + key * (style.scene === 'Space' ? 72 : 116) + right * 14
+      pixels[4 * i + 1] = pixels[4 * i + 1] * (night ? 0.94 : 1) + key * 72 + right * (cold ? 102 : 48)
+      pixels[4 * i + 2] =
+        pixels[4 * i + 2] * (cold ? 1.1 : 0.92) +
+        key * (style.scene === 'Space' ? 143 : 34) +
+        right * (cold ? 105 : 51)
+    }
+    if (style.scanner) {
+      const distance = Math.max(1, Math.round(s * 0.92))
+      const edge =
+        depth[i - distance] < -1e7 || depth[i - distance * w] < -1e7
+          ? 1
+          : depth[i + distance] < -1e7
+            ? 0.62
+            : 0
+      const shine = ids[i] === selected ? 0.19 : 0
+      pixels[i * 4] = pixels[i * 4] * 0.81 + edge * 48
+      pixels[i * 4 + 1] = pixels[i * 4 + 1] * 0.94 + edge * 115 + shine * 170
+      pixels[i * 4 + 2] = pixels[i * 4 + 2] * 1.06 + edge * 139 + shine * 130
+    }
     if (style.journey) {
       const edge = depth[i + 1] < -1e7 || depth[i - 1] < -1e7 || depth[i + w] < -1e7 || depth[i - w] < -1e7
       const shine = edge ? 0.78 : seam ? 0.23 : 0

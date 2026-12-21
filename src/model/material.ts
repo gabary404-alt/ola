@@ -67,7 +67,7 @@ export function outfit(xx: number, y: number, z: number, tone: number, fit = 'Mi
   const x = Math.abs(xx),
     drift = fit === 'Drift',
     tank = fit === 'Midnight' || fit === 'Ridge'
-  const shirt = drift ? 0x252531 : fit === 'Ridge' ? 0x405541 : fit === 'Flare' ? 0x993348 : 0x194e9b
+  const shirt = drift ? 0x252531 : fit === 'Ridge' ? 0x405541 : fit === 'Flare' ? 0x993348 : 0x142f68
   const short = drift ? 0xb3b5c4 : 0x191b25
   const c = kitColor(xx, y, z)
   if (y > 146.7 && x < 9) {

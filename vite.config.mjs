@@ -19,7 +19,8 @@ export default defineConfig({
       },
       workbox: {
         clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,svg,jpg,png,bin,woff2}'],
+        maximumFileSizeToCacheInBytes: 6000000,
+        globPatterns: ['**/*.{js,css,html,svg,jpg,png,bin,woff2,mp4}'],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),
