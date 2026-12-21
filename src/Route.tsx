@@ -32,6 +32,13 @@ export function RouteBuilder({ route, trained, gear, zone, select, update, begin
   const count = stops.length
   const done = completed.length
   const options = (z: Focus) => targets(z).filter((i) => gear || !moves[i].weight)
+  const warmUp = (
+    [
+      { i: 45, focus: 'Ankles' },
+      { i: 29, focus: 'Upper traps' },
+      { i: 35, focus: 'Wrists' },
+    ] as Stop[]
+  ).find((w) => !stops.some((s) => s.focus === w.focus) && moves[w.i].mobility)
   const suggestions = suggestStops(route, trained, gear)
   function replace(stops: Stop[]) {
     update({ ...route, stops })
@@ -64,6 +71,11 @@ export function RouteBuilder({ route, trained, gear, zone, select, update, begin
             ? 'Route full. Remove a stop to add another.'
             : 'Tap the body to link up to five areas.'}
       </p>
+      {!started && count < maxStops && warmUp && !moves[stops[0].i].mobility && (
+        <button className="textbtn" onClick={() => replace([warmUp, ...stops])}>
+          Add warm-up · {moves[warmUp.i].name}
+        </button>
+      )}
       <ol className="stop-list">
         {stops.map(({ i, focus }, k) => {
           const complete = k < done
@@ -81,6 +93,7 @@ export function RouteBuilder({ route, trained, gear, zone, select, update, begin
                   onClick={() => select(focus)}
                 >
                   {focus}
+                  {k === 0 && moves[i].mobility ? ' · Warm-up' : ''}
                 </button>
                 {started ? (
                   <small>{moves[i].name}</small>

@@ -6,7 +6,21 @@ Build a workout by tapping a 3D body, train alongside a coach or your own avatar
 
 ![OLA’s interactive map showing the chest region, the Ghost companion and movement choices](docs/body-map.png)
 
+## Coach studio and Ghost duel
+
+Open **Coach studio** on the body map to fit your coach, change the surroundings and preview a movement before saving. Kai starts in Midnight. Switch to Drift for a black tee and gathered trousers. Choose Piano for a gentle original arpeggio. The trainer appears in live exercise guides. Small library thumbnails show the base outfits.
+
+**Ghost duel** compares sets with your previous workout. For untimed, unweighted rep exercises, Faster finish tracks your time for a fixed number of reps. **Run pace** calculates minutes per kilometre for a known distance you enter. It does not use GPS. Save a finish to set the next benchmark. **Stability** opens an editable three-stop route. Finish or cancel an existing route before starting another.
+
+**Photos** stores resized check-ins in IndexedDB for the current browser profile and OLA user. The first and latest photos appear alongside a designed Future me. Delete photos individually here. Anyone using the same guest profile can see its album. Photos and timed benchmarks stay on this device, even with cloud login. Clearing site data removes them. Use the same address and browser for these features.
+
+[Launch graphics, captions and video ideas](brand/launch.md) · Rebuild with `npm run brand`. Test the production build with `npm run test:club` in Chrome.
+
+Training space photos under the [Unsplash license](https://unsplash.com/license) · [mountains](https://images.unsplash.com/photo-1470770841072-f978cf4d019e) · [snow](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b) · [rain](https://images.unsplash.com/photo-1441974231531-c6227db76b6e) · [space](https://images.unsplash.com/photo-1475274047050-1d0c0975c63e).
+
 ## Start here
+
+For a local production preview on Windows with Node.js 24 installed, double-click **Preview OLA.cmd** and keep its window open. It opens [the preview](http://127.0.0.1:4173/). The development address below uses separate browser storage.
 
 Install Node.js 24 with npm. On Windows, double-click **Open OLA.cmd**. The launcher installs locked dependencies on first use, then opens [OLA](http://127.0.0.1:5173/). Keep its terminal open while you train. On other systems, or to work from the command line, use the following commands.
 

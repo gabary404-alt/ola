@@ -64,7 +64,45 @@ const ink = 0x202245,
   skin = 0xc37d54
 // An asymmetric teal sprint jersey, a broken comet stripe, long running tights,
 // ankle socks and two-tone trainers. No external images or copied uniforms.
+export function outfit(xx: number, y: number, z: number, tone: number, fit = 'Midnight') {
+  const x = Math.abs(xx),
+    drift = fit === 'Drift',
+    tank = fit === 'Midnight' || fit === 'Ridge'
+  const shirt = drift ? 0x252531 : fit === 'Ridge' ? 0x405541 : fit === 'Flare' ? 0x993348 : 0x202f73
+  const short = drift ? 0xb3b5c4 : 0x191b25
+  const c = kitColor(xx, y, z)
+  if (y > 146.7 && x < 9) return c === skin || c === ink ? tone : c
+  if (y > 89 && x > 18.6 && x + 0.72 * (139 - y) > 19.5) {
+    const d = (x - 19) * 0.64 + (138 - y) * 0.76
+    if (c === mint || c === orange) return 0x222333
+    if (tank || d > 14) return tone
+    return d > 13.4 ? 0x101320 : shirt
+  }
+  const mark = (a: number, b: number) => {
+    const d = (a + b * 0.22) ** 2 + b * b
+    return d < 7 && (d > 2.8 || Math.abs(a - b * 1.32) < 0.58)
+  }
+  if (y > 102) {
+    if (y > 141.8 + 0.074 * x * x && x < 9) return tone
+    if (tank && x > 16 + 0.043 * (y - 136) ** 2) return tone
+    if ((z > 5 && mark(xx - 7.1, y - 133.5)) || (z < 0 && mark(xx, y - 136))) return ivory
+    if ((y > 141 + 0.071 * x * x && x < 8) || (tank && x > 15.45 + 0.043 * (y - 136) ** 2)) return 0x101627
+    return shirt
+  }
+  if (y > (drift ? 15 : 70)) {
+    if (z > 3 && mark(xx - 12, y - 77)) return drift ? ink : ivory
+    if (y > 98 || (drift && (y < 19 || (z > 6 && Math.abs(xx) < 2 + (99 - y) * 0.13 && y > 86))))
+      return 0x212138
+    if (x > 15 && z < 2 && z > 1) return drift ? 0x757985 : 0x393f4b
+    return short
+  }
+  if (y > 17) return tone
+  return y > 14 ? ivory : 0x252a40
+}
 export function kit(xx: number, y: number, z: number, nova = false) {
+  return outfit(xx, y, z, nova ? 0x9b5942 : skin, nova ? 'Flare' : 'Midnight')
+}
+export function classicKit(xx: number, y: number, z: number, nova = false) {
   const color = kitColor(xx, y, z)
   if (!nova) return color
   switch (color) {
@@ -90,6 +128,14 @@ export function kit(xx: number, y: number, z: number, nova = false) {
 // the front of the jersey and continues around the back, in the map accent.
 export function personalKit(xx: number, y: number, z: number, tone: number, accent: number) {
   const c = kitColor(xx, y, z)
+  if (
+    y > 71 &&
+    y < 82 &&
+    z > 4 &&
+    (xx - 12 + 0.2 * (y - 76)) ** 2 + (y - 76) ** 2 < 7 &&
+    ((xx - 12 + 0.2 * (y - 76)) ** 2 + (y - 76) ** 2 > 3 || Math.abs(xx - 12 - 1.25 * (y - 76)) < 0.62)
+  )
+    return ivory
   if (c === skin) return tone
   const x = Math.abs(xx)
   if (y > 146.7 && x < 9) return c === 0x221f2c ? 0x201b31 : c

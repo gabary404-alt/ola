@@ -109,7 +109,9 @@ export function Pace({ i, coach, focus, reference, sound, returnToSet, personal,
   const total = Math.max(goal, reference || 0, 1)
   return (
     <div className="follow">
-      <small className="eyebrow">Pace with {future ? 'Future me' : personal ? 'My avatar' : coach}</small>
+      <small className="eyebrow">
+        Pace with {future ? 'Future me' : personal && !personal.fit ? 'My avatar' : coach}
+      </small>
       <h2 className="title">{moves[i].name}</h2>
       <div className="training-layout">
         <div className="coach-column">

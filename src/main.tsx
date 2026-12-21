@@ -50,6 +50,7 @@ import {
   type Profile,
 } from './training'
 import { db, guest, read, update, type Athlete, type Data } from './storage'
+import { Club } from './Club'
 import { Workout } from './Workout'
 import { Settings } from './Settings'
 import { Replay } from './Replay'
@@ -369,6 +370,34 @@ function Home({ user }: { user: Athlete }) {
           </button>
         </div>
         {tab === 0 && (
+          <Club
+            user={user.id}
+            studio={studio}
+            save={saveStudio}
+            current={{ i: selected, focus: zone }}
+            log={log}
+            start={start}
+            balance={() => {
+              if (route) {
+                document.querySelector('.itinerary')?.scrollIntoView()
+                return
+              }
+              keepRoute({
+                started: false,
+                completed: [],
+                stops: [
+                  { i: 45, focus: 'Ankles' },
+                  { i: 19, focus: 'Lower back' },
+                  { i: 38, focus: 'Core' },
+                ],
+              })
+              pick('Ankles')
+              choose(45)
+              turn((n) => n + 1)
+            }}
+          />
+        )}
+        {tab === 0 && (
           <div className="home">
             <Atlas
               key={recentre}
@@ -386,7 +415,18 @@ function Home({ user }: { user: Athlete }) {
                   <Swords size={16} />
                   Ghost mode
                 </div>
-                <h2>{route ? 'Side by side' : 'You vs You'}</h2>
+                <h2>
+                  {route ? (
+                    'Side by side'
+                  ) : (
+                    <button
+                      className="challenge"
+                      onClick={() => document.getElementById('ola-duel')?.click()}
+                    >
+                      You vs You ↗
+                    </button>
+                  )}
+                </h2>
                 <p>
                   {route
                     ? route.started

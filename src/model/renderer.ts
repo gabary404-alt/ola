@@ -1,7 +1,7 @@
 import { BoxGeometry, CylinderGeometry, Quaternion, SphereGeometry, type BufferGeometry } from 'three'
 import { areas, focusColor, skinColors, type Focus, type Look } from '../anatomy.ts'
 import { Athlete, clamp, vec, type V } from './skin.ts'
-import { atlasFabric, classify, id, kit, panelShade, personalKit } from './material.ts'
+import { outfit, atlasFabric, classify, id, kit, panelShade, personalKit } from './material.ts'
 import type { Stage } from './rig.ts'
 export type Camera = { yaw: number; pitch: number; center: V; height: number; dx?: number; dy?: number }
 export type Layers = {
@@ -169,7 +169,11 @@ export function render(
             const y0 = q * reference[a0 + 1] + t * reference[b + 1] + r * reference[c + 1]
             const z0 = q * reference[a0 + 2] + t * reference[b + 2] + r * reference[c + 2]
             if (isCoach) {
-              base = style.personal ? personalKit(x0, y0, z0, tone, accent) : kit(x0, y0, z0, nova)
+              base = style.personal?.fit
+                ? outfit(x0, y0, z0, tone, style.personal.fit)
+                : style.personal
+                  ? personalKit(x0, y0, z0, tone, accent)
+                  : kit(x0, y0, z0, nova)
               if (trace && y0 < 150 && classify(x0, y0, z0) === trace) {
                 area = trace
                 base = style.personal ? 0xffb234 : 0x5d42fa

@@ -1,4 +1,4 @@
-import { vec, Athlete, type Base, type V } from './skin.ts'
+import { smooth, vec, Athlete, type Base, type V } from './skin.ts'
 import { backAreas, sideAreas, type Coach, type Focus, type Look } from '../anatomy.ts'
 import { classify, id } from './material.ts'
 import type { Stage } from './rig.ts'
@@ -9,6 +9,26 @@ export const guideLook = { frame: 84, definition: 84, build: 10, accent: 0 }
 export function makeCoach(base: Base, coach: Coach = 'Kai', personal?: Look) {
   if (coach === 'Kai' && !personal) return new Athlete(base, guideLook)
   const a = new Athlete(base, personal || { frame: 12, definition: 72, build: 17, accent: 0 })
+  // Shape the garment in the bind pose so folds stay attached through motion.
+  if (personal?.fit === 'Drift') {
+    const ref = base.reference
+    for (let j = 0; j < base.count * 3; j += 3) {
+      const y = ref[j + 1]
+      if (y <= 16 || y >= 87) continue
+      const side = ref[j] > 0 ? '_l' : '_r'
+      const knee = a.joints['calf' + side],
+        end = a.joints[(a.rest[j + 1] > knee.y ? 'thigh' : 'foot') + side]
+      const center = knee.clone().lerp(end, (a.rest[j + 1] - knee.y) / (end.y - knee.y))
+      const dx = a.rest[j] - center.x,
+        dz = a.rest[j + 2] - center.z
+      const angle = Math.atan2(dx, dz)
+      const flare = smooth((y - 16) / 10) * smooth((87 - y) / 46)
+      const folds = 0.38 * Math.cos(7 * angle + y * 0.06) + 0.22 * Math.cos(y * 0.78 + 3 * angle)
+      const amount = (flare * (3.25 + folds)) / Math.max(2, Math.hypot(dx, dz))
+      a.rest[j] += dx * amount * (dx * ref[j] < 0 ? 0.48 : 1)
+      a.rest[j + 2] += dz * amount
+    }
+  }
   // Normalize limb lengths for the common contact points on the mat.
   const scale = 50.4 / (a.len('upperarm_l', 'lowerarm_l') + a.len('lowerarm_l', 'hand_l'))
   for (let k = 0; k < a.rest.length; k++) a.rest[k] *= scale

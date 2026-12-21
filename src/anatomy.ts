@@ -118,7 +118,11 @@ export const sideAreas: Focus[] = ['Outer hips', 'Obliques', 'Serratus', 'Side d
 export const focusColor = ['#7247f6', '#008172', '#ce4229', '#125fda', '#b12f89']
 export const hairStyles = ['Crop', 'Bun', 'Short'] as const
 export const skinColors = ['#f2c2a4', '#d89e73', '#bb754e', '#98553d', '#75402e', '#512e2a']
+export const fits = ['Midnight', 'Drift', 'Ridge', 'Flare'] as const
+export const worlds = ['Studio', 'Mountains', 'Snow', 'Rain', 'Space'] as const
 export type Look = {
+  fit?: (typeof fits)[number]
+  scene?: (typeof worlds)[number]
   frame: number
   definition: number
   build: number
@@ -130,6 +134,7 @@ export const defaultLook: Look = { frame: 84, definition: 78, build: 14, accent:
 export const coaches = ['Kai', 'Nova'] as const
 export type Coach = (typeof coaches)[number]
 export type Studio = {
+  trainer?: Look
   look?: Look
   future?: Look
   goals?: Record<string, number>
@@ -157,6 +162,13 @@ export function cleanStudio(v: unknown): Studio {
     look: appearance(s?.look),
     future: s?.future ? appearance(s.future) : undefined,
     goals,
+    trainer: s?.trainer
+      ? {
+          ...appearance(s.trainer),
+          fit: fits.includes(s.trainer.fit!) ? s.trainer.fit : 'Midnight',
+          scene: worlds.includes(s.trainer.scene!) ? s.trainer.scene : 'Studio',
+        }
+      : undefined,
     coach: s?.coach === 'Nova' ? 'Nova' : 'Kai',
     voice: s?.voice === 'Gentle' || s?.voice === 'Direct' ? s.voice : 'Playful',
   }

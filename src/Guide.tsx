@@ -170,6 +170,7 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
     personal?.accent,
     personal?.hair,
     personal?.skin,
+    personal?.fit,
   ])
   useEffect(() => {
     if (!big) return
@@ -200,8 +201,9 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
   return (
     <div
       ref={root}
+      data-scene={personal?.scene || 'Studio'}
       data-coach={coach}
-      data-partner={future ? 'future' : personal ? 'self' : 'coach'}
+      data-partner={future ? 'future' : personal && !personal.fit ? 'self' : 'coach'}
       className={'player' + (big ? ' theater' : '')}
       role="group"
       aria-label="Movement guide"

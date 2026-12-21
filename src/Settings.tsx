@@ -63,7 +63,9 @@ export function Settings({
                 key={name}
                 data-coach={name}
                 aria-pressed={(p.studio?.coach || 'Kai') === name}
-                onClick={() => set({ ...p, studio: { ...cleanStudio(p.studio), coach: name } })}
+                onClick={() =>
+                  set({ ...p, studio: { ...cleanStudio(p.studio), trainer: undefined, coach: name } })
+                }
               >
                 <div className="thumb">
                   <Demo i={29} />

@@ -67,7 +67,7 @@ export function Workout({
   const [compact, logOnly] = useState(false)
   const [partner, switchPartner] = useState<'coach' | 'self' | 'future'>('coach')
   const [customize, edit] = useState<'self' | 'future'>()
-  const personal = partner === 'future' ? studio.future : partner === 'self' ? studio.look : undefined
+  const personal = partner === 'future' ? studio.future : partner === 'self' ? studio.look : studio.trainer
   const partnerName =
     partner === 'coach' ? studio.coach || 'Kai' : partner === 'future' ? 'Future me' : 'My avatar'
   const [id] = useState(() => crypto.randomUUID())
