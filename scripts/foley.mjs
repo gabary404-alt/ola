@@ -1,6 +1,6 @@
 // A dry, close breath and shoes on wet concrete give way to the reflection
 // off distant buildings. All audio is synthesized. No source clip or sample pack.
-import { contact, duration, release, clamp, ease } from './choreography.mjs'
+import { contact, duration, holdAt, clamp, ease } from './choreography.mjs'
 const rate = 48000,
   tau = 2 * Math.PI
 export function soundtrack() {
@@ -121,7 +121,7 @@ export function soundtrack() {
     const bed = pink(1130, 0.42),
       hiss = pink(6200, 1.4),
       wind = pink(144, 0.74)
-    event(0, 8, 0.88 * side, (t) => {
+    event(0, duration, 0.88 * side, (t) => {
       const q = noise(),
         a = 1 + 0.27 * sine((tau * t) / 4 + side)
       return 0.026 * wind(q) + a * (0.016 * bed(q) + 0.015 * hiss(q))
@@ -130,7 +130,7 @@ export function soundtrack() {
   // A faint, detuned city hum ducks under both bodies.
   event(
     0,
-    8,
+    duration,
     0,
     (t) => 0.039 * sine(tau * 55 * t) + 0.026 * sine(tau * 82.5 * t) + 0.014 * sine(tau * 110.25 * t),
   )
@@ -138,7 +138,7 @@ export function soundtrack() {
     const freq = 2300 + rand() * 4900,
       noiseBand = pink(freq, 2.4)
     event(
-      rand() * 7.95,
+      rand() * holdAt,
       0.035,
       noise() * 0.95,
       (t) => 0.046 * (noiseBand(noise()) + 0.39 * sine(tau * freq * t)) * fall(t, 0.006),
@@ -192,22 +192,6 @@ export function soundtrack() {
       (t, u) => 0.04 * sine(tau * (1318 + side * 2) * t) * fall(t, 0.43),
     )
   }
-  breath(4.18, 0.47, -0.31, 0.105, 130, true)
-  breath(4.61, 0.49, 0.34, 0.123, 134, true)
-  sole(4.82, 0.26, -0.1)
-  breath(5.08, 0.72, -0.21, 0.145, 123, false)
-  swoop(5.21, 0.93, 0.15, 0.2, true)
-  thud(5.84, 0.19, 0.16, 0.2)
-  thud(release, 0.69, 0, 1.08)
-  swoop(6.123, 0.52, -0.47, 0.33, false)
-  swoop(6.127, 0.53, 0.48, 0.31, false)
-  sole(6.59, 0.56, 0.61)
-  sole(6.62, 0.58, -0.62)
-  sole(6.76, 0.51, 0.54)
-  sole(6.79, 0.61, -0.61)
-  breath(6.93, 0.82, 0.55, 0.141, 112, true)
-  breath(7.21, 0.7, -0.5, 0.097, 108, false)
-  sole(7.846, 0.13, -0.5)
   const buffer = new AudioBuffer({ sampleRate: rate, length, numberOfChannels: 2 })
   for (let k = 0; k < 2; k++) {
     const channel = buffer.getChannelData(k)
@@ -215,7 +199,7 @@ export function soundtrack() {
     for (let i = 0; i < length; i++) {
       const t = i / rate
       const pause = 1 - ease(3.455, 3.568, t) + ease(contact - 0.002, contact + 0.001, t)
-      const end = ease(0, 0.014, t) * (1 - ease(7.985, 8, t))
+      const end = ease(0, 0.014, t) * (1 - ease(holdAt + 0.12, duration - 0.02, t))
       avg += 0.0019 * (tracks[k][i] - avg)
       channel[i] = Math.tanh((tracks[k][i] - avg) * 1.35) * 0.91 * pause * end
     }

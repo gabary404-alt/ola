@@ -280,6 +280,15 @@
 .duel-film {
   min-width: 0;
 }
+.duel-hold {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.duel-tools button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
 .duel-film:fullscreen {
   display: flex;
   flex-direction: column;

@@ -81,7 +81,7 @@ try {
   await page.waitForFunction(() => document.querySelector('.clash video')?.currentTime > 0)
   const box = await clip.boundingBox()
   assert.ok(Math.abs(box.width / box.height - 2) < 0.015)
-  assert.ok(Math.abs((await clip.evaluate((v) => v.duration)) - 8) < 0.035)
+  assert.ok(Math.abs((await clip.evaluate((v) => v.duration)) - 5) < 0.035)
   await click('Replay with sound')
   await page.waitForFunction(() => {
     const v = document.querySelector('.clash video')
@@ -91,7 +91,7 @@ try {
   assert.equal(await clip.evaluate((v) => v.muted), true)
   await click('Restart duel')
   await click('Pause duel')
-  const seam = await clip.evaluate(async (v) => {
+  const frames = await clip.evaluate(async (v) => {
     v.pause()
     const c = document.createElement('canvas')
     c.width = 144
@@ -106,16 +106,25 @@ try {
       return g.getImageData(0, 0, 144, 72).data
     }
     const first = await at(0.001),
-      last = await at(7.985),
-      mid = await at(5.29)
+      lock = await at(4.12),
+      last = await at(4.96)
     const diff = (a, b) => a.reduce((sum, x, i) => sum + Math.abs(x - b[i]), 0) / a.length
-    return [diff(first, last), diff(first, mid)]
+    return [diff(first, last), diff(lock, last)]
   })
-  console.log('Average frame difference across seam and during the lock', seam)
-  assert.ok(seam[0] < 4 && seam[1] > seam[0] * 2)
-  await clip.evaluate((v) => (v.currentTime = 5.29))
+  console.log('Duel change from start to finish and during the hold', frames)
+  assert.ok(frames[0] > 8 && frames[1] < 2)
+  assert.equal(await clip.evaluate((v) => v.loop), false)
+  await click('Restart duel')
+  await page.getByRole('button', { name: 'Replay duel', exact: true }).waitFor()
+  await page.locator('.duel-hold').waitFor()
   await shot('clash')
-  await click('Play duel')
+  assert.ok(await clip.evaluate((v) => v.ended && v.paused && v.currentTime >= 4.95))
+  await click('Replay duel')
+  await page.waitForFunction(() => {
+    const v = document.querySelector('.clash video')
+    return !v.paused && v.currentTime > 0 && v.currentTime < 3
+  })
+  assert.equal(await page.locator('.duel-hold').count(), 0)
   await page.setViewportSize({ width: 375, height: 772 })
   await shot('duel-phone')
   assert.ok(await page.locator('.duel-tools').evaluate((bar) => bar.scrollWidth <= bar.clientWidth + 1))

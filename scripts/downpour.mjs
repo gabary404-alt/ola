@@ -1,5 +1,5 @@
 import { Output, Mp4OutputFormat, CanvasSource, BufferTarget, AudioBufferSource } from 'mediabunny'
-import { clamp, pose, lens, ease, bell, duration, contact, release } from './choreography.mjs'
+import { clamp, pose, lens, ease, bell, duration, holdAt, contact, release } from './choreography.mjs'
 import { soundtrack } from './foley.mjs'
 import { artist, hue } from './ink.mjs'
 import { pair } from './lock.mjs'
@@ -296,7 +296,7 @@ export async function shoot(mode) {
   if (mode === 'proof') {
     const board = canvas(1344, 1680),
       b = board.getContext('2d')
-    const frames = [0, 1.46, 2.85, 3.36, 3.69, 3.92, 4.5, 5.25, 6.41, 6.92]
+    const frames = [0, 1.46, 2.85, 3.36, 3.69, 3.79, 3.83, 3.92, 4, holdAt]
     for (const [k, t] of frames.entries()) {
       shot(t)
       b.drawImage(film, (k % 2) * 672, Math.floor(k / 2) * 336, 672, 336)
@@ -316,10 +316,11 @@ export async function shoot(mode) {
   await output.start()
   await sound.add(soundtrack())
   sound.close()
-  shot(5.29)
+  shot(holdAt)
   const poster = film.toDataURL('image/jpeg', 0.955)
   for (let n = 0; n < fps * duration; n++) {
-    shot(n / fps)
+    // Let the echo decay while the final drawing stays still.
+    if (n <= Math.round(holdAt * fps)) shot(n / fps)
     await video.add(n / fps, 1 / fps, { keyFrame: n % fps === 0 })
     if (n % fps === 0) console.log('Second ' + n / fps)
   }

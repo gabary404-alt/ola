@@ -8,6 +8,8 @@ export function Duel({ timed = false }: { timed?: boolean }) {
   const [reduced, reduce] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [unavailable, fail] = useState(false)
   const [playing, set] = useState(false)
+  const [finished, finish] = useState(false)
+  const [ready, setReady] = useState(false)
   const [audible, sound] = useState(false)
   const [expanded, expand] = useState(false)
   const fallback = reduced || unavailable
@@ -28,6 +30,8 @@ export function Duel({ timed = false }: { timed?: boolean }) {
     if (fallback) {
       sound(false)
       set(false)
+      finish(false)
+      setReady(false)
       return
     }
     const player = video.current!
@@ -64,7 +68,7 @@ export function Duel({ timed = false }: { timed?: boolean }) {
   function play(rewind = false, listen = audible) {
     const element = video.current
     if (!element) return
-    if (rewind) element.currentTime = 0
+    if (rewind || element.ended || finished) element.currentTime = 0
     element.muted = !listen
     sound(listen)
     void element.play().catch(() => {
@@ -80,13 +84,20 @@ export function Duel({ timed = false }: { timed?: boolean }) {
           <>
             <video
               ref={video}
-              loop
               playsInline
               muted={!audible}
-              autoPlay={!timed}
+              autoPlay={!timed && !finished}
               poster="/glance.jpg"
-              onPlaying={() => set(true)}
+              onLoadedData={() => setReady(true)}
+              onPlaying={() => {
+                finish(false)
+                set(true)
+              }}
               onPause={() => set(false)}
+              onEnded={() => {
+                set(false)
+                finish(true)
+              }}
               onTimeUpdate={(e) => {
                 if (progress.current && e.currentTarget.duration)
                   progress.current.style.transform =
@@ -95,19 +106,21 @@ export function Duel({ timed = false }: { timed?: boolean }) {
               onError={() => {
                 if (video.current?.getAttribute('src')) fail(true)
               }}
-              aria-label="Two versions of one athlete sprint across a rooftop in the rain, lock hands and spring apart."
+              aria-label="Two versions of one athlete sprint across a rooftop in the rain and hold their hands locked at impact."
             />
+            {finished && <img className="duel-hold" src="/glance.jpg" alt="" />}
             <div className="duel-progress" ref={progress} />
           </>
         )}
       </div>
       <div className="duel-tools">
-        <span>{fallback ? 'Ghost · Still' : 'Rooftop · 8s'}</span>
+        <span>{fallback ? 'Ghost · Still' : 'Rooftop · 5s'}</span>
         {!fallback && (
           <>
             <button
               className="duel-audio"
               type="button"
+              disabled={!ready}
               aria-label={audible ? 'Mute duel' : 'Replay with sound'}
               onClick={() => {
                 if (audible) {
@@ -124,22 +137,25 @@ export function Duel({ timed = false }: { timed?: boolean }) {
               ) : (
                 <>
                   <Volume2 />
-                  Play with sound
+                  {finished ? 'Replay with sound' : 'Play with sound'}
                 </>
               )}
             </button>
-            <button type="button" aria-label="Restart duel" onClick={() => play(true)}>
-              <RotateCcw />
-            </button>
+            {!finished && (
+              <button type="button" disabled={!ready} aria-label="Restart duel" onClick={() => play(true)}>
+                <RotateCcw />
+              </button>
+            )}
             <button
               type="button"
-              aria-label={playing ? 'Pause duel' : 'Play duel'}
+              disabled={!ready}
+              aria-label={finished ? 'Replay duel' : playing ? 'Pause duel' : 'Play duel'}
               onClick={() => {
                 if (playing) video.current?.pause()
                 else play()
               }}
             >
-              {playing ? <Pause /> : <Play />}
+              {finished ? <RotateCcw /> : playing ? <Pause /> : <Play />}
             </button>
           </>
         )}

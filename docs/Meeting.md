@@ -1,8 +1,8 @@
 # OLA • A 90-second walkthrough
 
-Use the local preview on Nicole’s computer. Open it in a fresh browser profile to avoid showing personal workouts or photos. Keep the server window open. Before the meeting play the [eight-second film](../public/glance.mp4) once and leave a local copy ready.
+Use the local preview on Nicole’s computer. Open it in a fresh browser profile to avoid showing personal workouts or photos. Keep the server window open. Before the meeting play the [five-second film](../public/glance.mp4) once and leave a local copy ready.
 
-**0–15 seconds** • “There’s one person who knows exactly what you managed last time.” Open Ghost duel. Choose full screen and **Play with sound**. Wait through the hand lock and recoil, then pause. “That’s who you train with.”
+**0–15 seconds** • “There’s one person who knows exactly what you managed last time.” Open Ghost duel. Choose full screen and **Play with sound**. The picture holds on their locked hands automatically. Let the echo finish. “That’s who you train with.”
 
 **15–35 seconds** • Close the duel, switch the moon on and expand the map. Rotate from the chest to the back. Choose Lower traps in All areas. “You can choose one part of your back and see exactly which movement goes with it.” The scanner is visual. It does not measure the person.
 

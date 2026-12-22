@@ -75,7 +75,10 @@ function curve(table, t) {
 }
 export const contact = 3.8,
   release = 6.135,
-  duration = 8
+  // Lock both pairs of hands just as the spray clears their eyes.
+  // This timestamp lands on the same frame in both the 24 and 48 fps renders.
+  holdAt = 97 / 24,
+  duration = 5
 export function pose(time, side) {
   const shift =
     0.115 * bell(time, 1.4, 0.48) -
