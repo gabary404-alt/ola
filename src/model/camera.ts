@@ -6,9 +6,49 @@ import type { Camera } from './renderer.ts'
 import { floorMoves, pose } from './poses.ts'
 
 export const guideLook = { frame: 94, definition: 77, build: 24, accent: 0 }
+// Add volume perpendicular to the upper-arm and forearm bones in the
+// rest pose. Joint centres and the length of the reach stay unchanged.
+function sculptEcho(a: Athlete) {
+  const p = a.rest
+  for (const side of ['_l', '_r']) {
+    const shoulder = a.joints['upperarm' + side],
+      elbow = a.joints['lowerarm' + side],
+      hand = a.joints['hand' + side]
+    for (const [start, end, volume] of [
+      [shoulder, elbow, 0.245],
+      [elbow, hand, 0.164],
+    ] as const) {
+      const axis = end.clone().sub(start),
+        len = axis.length()
+      axis.normalize()
+      for (let k = 0; k < p.length; k += 3) {
+        const x = p[k] - start.x,
+          y = p[k + 1] - start.y,
+          z = p[k + 2] - start.z
+        const u = (axis.x * x + axis.y * y + axis.z * z) / len
+        if (u < -0.19 || u > 1) continue
+        const dx = x - u * len * axis.x,
+          dy = y - u * len * axis.y,
+          dz = z - u * len * axis.z
+        const r = Math.hypot(dx, dy, dz)
+        if (r > 10.8) continue
+        const sleeve = smooth((10.8 - r) / 3.9) * smooth((u + 0.19) / 0.31) * smooth((1 - u) / 0.34)
+        const gain = volume * sleeve * (0.78 + 0.22 * Math.cos((u - 0.36) * 6))
+        p[k] += dx * gain
+        p[k + 1] += dy * gain
+        p[k + 2] += dz * gain
+      }
+    }
+  }
+}
 export function makeCoach(base: Base, coach: Coach = 'Kai', personal?: Look) {
-  if (coach === 'Kai' && !personal) return new Athlete(base, guideLook)
+  if (coach === 'Kai' && !personal) {
+    const a = new Athlete(base, guideLook)
+    sculptEcho(a)
+    return a
+  }
   const a = new Athlete(base, personal || { frame: 12, definition: 72, build: 17, accent: 0 })
+  if (!personal || (!personal.human && personal.fit)) sculptEcho(a)
   // Shape the garment in the bind pose so folds stay attached through motion.
   if (personal?.fit === 'Drift') {
     const ref = base.reference

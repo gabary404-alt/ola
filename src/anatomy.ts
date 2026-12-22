@@ -119,7 +119,7 @@ export const focusColor = ['#7247f6', '#008172', '#ce4229', '#125fda', '#b12f89'
 export const hairStyles = ['Crop', 'Bun', 'Short', 'Shaved'] as const
 export const skinColors = ['#f2c2a4', '#d89e73', '#bb754e', '#98553d', '#75402e', '#512e2a']
 export const fits = ['Midnight', 'Drift', 'Ridge', 'Flare'] as const
-export const worlds = ['Studio', 'Mountains', 'Snow', 'Rain', 'Space'] as const
+export const worlds = ['Studio', 'Mountains', 'Snow', 'Rain', 'Space', 'Coast'] as const
 export type Look = {
   human?: boolean
   fit?: (typeof fits)[number]

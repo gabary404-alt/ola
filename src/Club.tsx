@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Shirt, Swords, Mountain, Camera, Music2, X, Timer, Play, Check } from 'lucide-react'
 import { defaultLook, fits, worlds, hairStyles, skinColors, type Studio, type Look } from './anatomy'
+import { descriptions } from './model/ambience'
 import { MovementGuide } from './Guide'
 import { moves, type Entry, type Round, score, units } from './training'
 import { Duel } from './Duel'
@@ -182,7 +183,7 @@ function Wardrobe({ studio, save, close, current }: Props & { close: () => void 
             </button>
           ))}
         </div>
-        <label className="pair">
+        <label className="pair place-choice">
           Training space
           <select
             value={look.scene}
@@ -193,6 +194,21 @@ function Wardrobe({ studio, save, close, current }: Props & { close: () => void 
             ))}
           </select>
         </label>
+        <div className="locations" role="group" aria-label="Choose a landscape">
+          {worlds.map((scene) => (
+            <button
+              type="button"
+              aria-pressed={look.scene === scene}
+              key={scene}
+              onClick={() => set({ ...look, scene })}
+              title={descriptions[scene]}
+              aria-label={'Choose ' + scene}
+            >
+              <img alt="" src={'/scenes/' + scene.toLowerCase() + '.jpg'} />
+              {look.scene === scene && <Check size={14} />}
+            </button>
+          ))}
+        </div>
         <div className="segmented">
           <button aria-pressed={!look.human} onClick={() => set({ ...look, human: false })}>
             Echo

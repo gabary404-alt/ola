@@ -133,8 +133,8 @@ export function render(
   const secondary = style.planning && accent === palette[1] ? 0x8863f7 : 0x13b7a3
   const tone = echo
     ? nova || style.personal?.fit === 'Flare'
-      ? 0x92244f
-      : 0x267eb8
+      ? 0xaf1835
+      : 0x1562ca
     : complexions[style.personal?.skin ?? 2]
   const ca = Math.cos(view.yaw),
     sa = Math.sin(view.yaw),
@@ -216,9 +216,11 @@ export function render(
             const left = m.x < 0 ? -1 : 1
             const gaze = style.portrait?.look ?? 0
             const ex = m.x - 0.395 * left - gaze
-            const ey = m.y + 0.038 - left * ex * 0.39
-            const size = style.portrait ? 0.212 : 0.245
-            const distance = (ex / size) ** 2 + (ey / (size * (style.portrait ? 0.245 : 0.4))) ** 2
+            const ey = m.y + 0.038 - left * ex * 0.42
+            const size = style.portrait ? 0.212 : 0.29
+            const distance =
+              (ex / size) ** 2 +
+              (ey / (size * (style.portrait ? 0.245 : 0.337 - (0.14 * left * ex) / size))) ** 2
             if (m.z > 0.42 && distance < 10) {
               const light = Math.exp(-distance * 0.5)
               if (distance < 1 || style.portrait) {
@@ -318,7 +320,7 @@ export function render(
           const l = (q * lum[a0 / 3] + t * lum[b / 3] + r * lum[c / 3]) * tailoring
           const spec = Math.max(0, l - 1) * 65
           if (color === visorTint) {
-            const shine = Math.max(0, (l - 0.66) * 1.9)
+            const shine = Math.max(0, (l - 0.61) * 2.02)
             const red = nova || style.personal?.fit === 'Flare'
             pixels[idx * 4] = 11 + shine * (red ? 152 : 31)
             pixels[idx * 4 + 1] = 16 + shine * (red ? 48 : 94)
@@ -541,14 +543,17 @@ export function render(
       const left = depth[i - offset] < -1e7 ? 1 : 0,
         right = depth[i + offset] < -1e7 ? 1 : 0
       const light = depth[i - offset * w] < -1e7 ? 0.42 : 0
-      const key = 0.61 * left + 0.54 * light
+      const sunset = style.scene === 'Coast'
+      const key = (sunset ? 0.78 : 0.47) * left + 0.41 * light
       pixels[4 * i] =
-        pixels[4 * i] * (night ? 0.82 : 1.036) + key * (style.scene === 'Space' ? 72 : 116) + right * 14
-      pixels[4 * i + 1] = pixels[4 * i + 1] * (night ? 0.94 : 1) + key * 72 + right * (cold ? 102 : 48)
+        pixels[4 * i] * (night ? 0.8 : sunset ? 1.13 : 1.036) +
+        key * (style.scene === 'Space' ? 72 : 116) +
+        right * 14
+      pixels[4 * i + 1] = pixels[4 * i + 1] * (night ? 0.94 : 1) + key * 72 + right * (cold ? 78 : 32)
       pixels[4 * i + 2] =
-        pixels[4 * i + 2] * (cold ? 1.1 : 0.92) +
+        pixels[4 * i + 2] * (cold ? 1.06 : sunset ? 0.81 : 0.92) +
         key * (style.scene === 'Space' ? 143 : 34) +
-        right * (cold ? 105 : 51)
+        right * (cold ? 87 : 40)
     }
     if (style.scanner) {
       const distance = Math.max(1, Math.round(s * 0.92))

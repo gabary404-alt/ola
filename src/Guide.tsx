@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  Volume2,
+  VolumeX,
   Expand,
   Focus,
   Maximize2,
@@ -17,6 +19,7 @@ import { clamp, loadBase } from './model/skin'
 import { mainAngle, muscleAngle } from './model/camera'
 import { pauseMoves, posterTime, speedOf } from './model/poses'
 import { guidePainter, paintScene, type Scene, type RequestFrame } from './model/guide'
+import { descriptions, soundscape } from './model/ambience'
 import './player.css'
 
 export function Demo({ i }: { i: number }) {
@@ -48,6 +51,46 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
     [big, expand] = useState(false)
   const [ready, show] = useState(false),
     [error, fail] = useState(false)
+  const world = personal?.scene || 'Studio'
+  const audio = useRef<AudioContext | null>(null)
+  const [listen, listenTo] = useState(false)
+  const [silent, unavailable] = useState(false)
+  function toggleSpace() {
+    if (listen) {
+      listenTo(false)
+      return
+    }
+    try {
+      const ctx = (audio.current ??= new AudioContext())
+      void ctx.resume().catch(() => {
+        unavailable(true)
+        listenTo(false)
+      })
+      listenTo(true)
+    } catch {
+      unavailable(true)
+    }
+  }
+  useEffect(() => {
+    const ctx = audio.current
+    if (!listen || !ctx) return
+    const stop = soundscape(ctx, world)
+    const hide = () => {
+      if (document.hidden) listenTo(false)
+    }
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', hide)
+    }
+  }, [listen, world])
+  useEffect(
+    () => () => {
+      void audio.current?.close().catch(() => {})
+      audio.current = null
+    },
+    [],
+  )
   const [trace, highlight] = useState(false)
   const [track, trackMotion] = useState(false)
   const [yaw, pitch] = mainAngle(i)
@@ -71,7 +114,6 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
       visible = true
     let local: ReturnType<typeof guidePainter> | undefined
     const canvas = frame.current!
-    const world = personal?.scene || 'Studio'
     const image = new Image()
     image.onload = () => {
       redraw.current = true
@@ -181,7 +223,7 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
     personal?.skin,
     personal?.fit,
     personal?.human,
-    personal?.scene,
+    world,
   ])
   useEffect(() => {
     if (!big) return
@@ -348,6 +390,20 @@ export function MovementGuide({ i, coach, focus, playhead, onLoad, personal, fut
                   redraw.current = true
                 }}
               />
+              <button
+                type="button"
+                className="ambient-toggle"
+                aria-label={silent ? 'Ambience unavailable' : listen ? 'Mute ambience' : 'Play ambience'}
+                aria-pressed={listen}
+                disabled={silent}
+                title={
+                  silent ? 'Ambience unavailable' : (listen ? 'Mute ' : 'Listen to ') + descriptions[world]
+                }
+                onClick={toggleSpace}
+              >
+                {listen ? <Volume2 size={17} /> : <VolumeX size={17} />}
+                {big && <span>{descriptions[world]}</span>}
+              </button>
               <button
                 aria-pressed={slow}
                 aria-label="Slow motion"

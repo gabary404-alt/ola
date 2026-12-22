@@ -23,3 +23,9 @@ An empty training deck inside a luxury orbital station. A stunning realistic pan
 ## [studio](../public/scenes/studio.jpg)
 
 An architect-designed loft training studio. A dark slate matte seamless rubber performance floor with realistic low sheen, warm walnut vertical slats framing cool grey concrete wall, tall clerestory windows to the left casting clean diagonal soft shafts of golden morning sunlight across a subtle haze, indirect warm light under the back wall. Dark charcoal ceiling. The space is luxurious, quiet, minimalist, cinematic, almost monastic. Photographic detail. No equipment, no furniture.
+
+## [Coast](../public/scenes/coast.jpg)
+
+An empty volcanic terrace just above the Pacific surf at sunset. The location plate was generated with the built-in image tool. The terrace starts at 64.9% of image height. OLA adds mist, salt spray, a reflected athlete and warm rim light at runtime.
+
+The six scene soundscapes are synthesized in the browser. The speaker starts them on request. Changing the location crossfades between the sounds. Hiding the page silences the player. Only the selected training space is saved with the outfit.

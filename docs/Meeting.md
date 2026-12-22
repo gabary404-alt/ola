@@ -6,7 +6,7 @@ Use the local preview on Nicole’s computer. Open it in a fresh browser profile
 
 **15–35 seconds** • Close the duel, switch the moon on and expand the map. Rotate from the chest to the back. Choose Lower traps in All areas. “You can choose one part of your back and see exactly which movement goes with it.” The scanner is visual. It does not measure the person.
 
-**35–60 seconds** • In Coach studio choose Echo, Midnight and Rain. Switch to Snow. Drag the coach sideways, then save and start a workout. Show the focus overlay and motion path. “Keep the same coach and change where you train.”
+**35–60 seconds** • In Coach studio choose Echo, Midnight and Rain. Tap the speaker for the rain. Switch to Snow, then Coast, and enlarge the guide. Rotate the coach, exit the enlarged view, save and start a workout. Show the focus overlay and motion path. “Keep the same coach and change where you train.”
 
 **60–90 seconds** • Close the workout, open Plans, select Shoulder control and customize the route. Show how to change one movement before starting. “The next time you return, Ghost remembers your own set. A small win counts.”
 

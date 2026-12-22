@@ -349,3 +349,86 @@
     min-height: 34px;
   }
 }
+
+.locations {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: -5px;
+}
+.locations button {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 0;
+  aspect-ratio: 1.1;
+  background: #0c1120;
+}
+.locations img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.locations button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+.locations svg {
+  background: #633cee;
+  border-radius: 50%;
+  color: white;
+  padding: 2px;
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+}
+.clubgrid .place-choice select {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.club[open]:has(.theater) {
+  width: 95vw;
+  height: 94dvh;
+  overflow: hidden;
+  padding: 0;
+  background: #0c1221;
+}
+.club:has(.theater) :is(.stack, .close, h2, .tryon > .textbtn) {
+  display: none;
+}
+.club .tryon .player.theater {
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  inset: 0;
+}
+.player .ambient-toggle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  min-width: 32px;
+  min-height: 32px;
+  background: #ffffff15;
+  color: white;
+  font-size: 12px;
+  padding: 5px;
+}
+.player .ambient-toggle[aria-pressed='true'] {
+  background: #5738ba;
+}
+.theater .ambient-toggle span {
+  padding-right: 6px;
+}
+@media (max-width: 560px) {
+  .theater .ambient-toggle span {
+    display: none;
+  }
+  .player .player-controls {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+}
