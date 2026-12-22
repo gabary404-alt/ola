@@ -25,17 +25,17 @@ try {
   await shot('clubhome')
   await click('Use dark mode')
   await page.reload()
-  await page.getByRole('button',{name:'Use light mode'}).waitFor()
+  await page.getByRole('button', { name: 'Use light mode' }).waitFor()
   await click('Face reset')
   await click('Begin · 30s')
   await page.waitForTimeout(1150)
-  await page.getByRole('button',{name:/Pause ·/}).click()
+  await page.getByRole('button', { name: /Pause ·/ }).click()
   await click('Close panel')
   await click('Plans')
   await page.locator('.plan-nav button').nth(1).click()
   await shot('plans')
   await click('Customize this route')
-  assert.equal(await page.locator('.stop-list li').count(),4)
+  assert.equal(await page.locator('.stop-list li').count(), 4)
   await click('Cancel')
   await click('Front')
   await click('Chest')
@@ -68,23 +68,39 @@ try {
   await page.waitForFunction(() => document.querySelector('.clash video')?.currentTime > 0)
   const box = await clip.boundingBox()
   assert.ok(Math.abs(box.width / box.height - 2) < 0.015)
-  assert.ok(Math.abs((await clip.evaluate((v) => v.duration)) - 5) < 0.01)
-  await click('Pause duel')
-  const seam=await clip.evaluate(async v=>{
-    const blob=await (await fetch(v.src)).blob(); v.src=URL.createObjectURL(blob);await new Promise(r=>v.onloadeddata=r);v.pause();const c=document.createElement('canvas'); c.width=144;c.height=72
-    const g=c.getContext('2d',{willReadFrequently:true})
-    async function at(t){
-      const ready=new Promise(r=>v.addEventListener('seeked',r,{once:true}))
-      v.currentTime=t;await ready;await new Promise(r=>setTimeout(r,160));g.drawImage(v,0,0,144,72)
-      return g.getImageData(0,0,144,72).data
-    }
-    const first=await at(.001),last=await at(4.985),mid=await at(2.78)
-    const diff=(a,b)=>a.reduce((sum,x,i)=>sum+Math.abs(x-b[i]),0)/a.length
-    return [diff(first,last),diff(first,mid)]
+  assert.ok(Math.abs((await clip.evaluate((v) => v.duration)) - 8) < 0.035)
+  await click('Replay with sound')
+  await page.waitForFunction(() => {
+    const v = document.querySelector('.clash video')
+    return !v.muted && v.currentTime > 0 && !v.paused
   })
-  console.log('Average frame difference across seam and at glance',seam)
-  assert.ok(seam[0]<4&&seam[1]>seam[0]*2)
-  await clip.evaluate((v) => (v.currentTime = 2.9))
+  await click('Mute duel')
+  assert.equal(await clip.evaluate((v) => v.muted), true)
+  await click('Restart duel')
+  await click('Pause duel')
+  const seam = await clip.evaluate(async (v) => {
+    v.pause()
+    const c = document.createElement('canvas')
+    c.width = 144
+    c.height = 72
+    const g = c.getContext('2d', { willReadFrequently: true })
+    async function at(t) {
+      const ready = new Promise((r) => v.addEventListener('seeked', r, { once: true }))
+      v.currentTime = t
+      await ready
+      await new Promise((r) => setTimeout(r, 160))
+      g.drawImage(v, 0, 0, 144, 72)
+      return g.getImageData(0, 0, 144, 72).data
+    }
+    const first = await at(0.001),
+      last = await at(7.985),
+      mid = await at(5.29)
+    const diff = (a, b) => a.reduce((sum, x, i) => sum + Math.abs(x - b[i]), 0) / a.length
+    return [diff(first, last), diff(first, mid)]
+  })
+  console.log('Average frame difference across seam and during the lock', seam)
+  assert.ok(seam[0] < 4 && seam[1] > seam[0] * 2)
+  await clip.evaluate((v) => (v.currentTime = 5.29))
   await shot('clash')
   await click('Play duel')
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -127,4 +143,3 @@ try {
   await browser.close()
   await server?.close()
 }
-

@@ -302,7 +302,7 @@ function Race({
   const allow = !m.mobility && !m.timed && !m.weight
   return (
     <div className="stack">
-      {!running && <Duel />}
+      {!running && <Duel timed={!!since} />}
       <h3>{running ? 'Run your distance' : m.name}</h3>
       {!running && allow && (
         <div className="segmented">

@@ -276,3 +276,76 @@
     height: 25px;
   }
 }
+
+.duel-film {
+  min-width: 0;
+}
+.duel-film:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #030612;
+  color: #fff;
+}
+.duel-film:fullscreen .clash {
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  max-height: calc(100dvh - 58px);
+}
+.duel-film:fullscreen .clash :is(img, video) {
+  max-height: calc(100dvh - 58px);
+}
+.duel-film:fullscreen .duel-tools {
+  padding: 0 14px 5px;
+  color: #eee;
+}
+.duel-progress {
+  height: 3px;
+  background: linear-gradient(90deg, #43baff 0%, #99e8ff 43%, #ffb7be 65%, #fc3c58);
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.15s linear;
+}
+.duel-tools .duel-audio {
+  width: auto;
+  border-radius: 24px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 13px;
+  background: #292053;
+  color: white;
+  font-weight: 750;
+}
+.duel-tools button {
+  min-width: 36px;
+  min-height: 36px;
+}
+.duel-tools button:hover {
+  outline: 2px solid #a397ed;
+}
+.club[aria-label='Ghost duel'] {
+  width: min(792px, 95vw);
+}
+@media (max-width: 490px) {
+  .duel-tools {
+    gap: 5px;
+  }
+  .duel-tools .duel-audio {
+    font-size: 11px;
+    padding: 0 9px;
+    margin-right: auto;
+  }
+  .duel-tools span:not(:only-child) {
+    display: none;
+  }
+  .duel-tools button {
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
