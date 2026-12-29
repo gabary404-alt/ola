@@ -3,8 +3,8 @@ import { Shirt, Swords, Mountain, Camera, Music2, X, Timer, Play, Check } from '
 import { defaultLook, fits, worlds, hairStyles, skinColors, type Studio, type Look } from './anatomy'
 import { descriptions } from './model/ambience'
 import { MovementGuide } from './Guide'
-import { moves, type Entry, type Round, score, units } from './training'
-import { Duel } from './Duel'
+import { moves, type Entry, type Round } from './training'
+import { Race } from './Race'
 import './club.css'
 import { Face, Routines } from './Routines'
 import { ListChecks, Smile } from 'lucide-react'
@@ -26,6 +26,7 @@ const tools = ['Coach studio', 'Ghost duel', 'Run pace', 'Photos', 'Plans', 'Fac
 type Panel = (typeof tools)[number]
 export function Club(p: Props) {
   const [panel, open] = useState<Panel>()
+  const [direct, setDirect] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const [music, toggle] = useState(false)
   const ctx = useRef<AudioContext | null>(null)
@@ -68,7 +69,10 @@ export function Club(p: Props) {
       ctx.current = null
     }
   }, [music])
-  const close = () => open(undefined)
+  const close = () => {
+    setDirect(false)
+    open(undefined)
+  }
   return (
     <>
       <div className="clubbar">
@@ -102,6 +106,14 @@ export function Club(p: Props) {
         )}
       </div>
       <button hidden id="ola-duel" onClick={() => open('Ghost duel')} />
+      <button
+        hidden
+        id="ola-rep-race"
+        onClick={() => {
+          setDirect(true)
+          open('Ghost duel')
+        }}
+      />
       {panel && (
         <dialog className="club" aria-label={panel} ref={dialog} onCancel={close}>
           <button className="round close" aria-label="Close panel" onClick={close}>
@@ -125,7 +137,14 @@ export function Club(p: Props) {
           ) : panel === 'Photos' ? (
             <Photos {...p} />
           ) : (
-            <Race {...p} close={close} running={panel === 'Run pace'} />
+            <Race
+              {...p}
+              key={p.user + '-' + p.current.i}
+              direct={direct}
+              scene={p.studio.trainer?.scene}
+              close={close}
+              running={panel === 'Run pace'}
+            />
           )}
         </dialog>
       )}
@@ -266,191 +285,6 @@ function Wardrobe({ studio, save, close, current }: Props & { close: () => void 
           Save coach
         </button>
       </div>
-    </div>
-  )
-}
-
-type Result = { time: number; date: number }
-function Race({
-  log,
-  current,
-  start,
-  user,
-  close,
-  running,
-}: Props & { running: boolean; close: () => void }) {
-  const { i, focus } = current,
-    m = moves[i],
-    last = log.find((e) => e.move === i)
-  const [mode, choose] = useState(false),
-    [amount, set] = useState(running ? 1 : Math.min(100, last ? score(last) : 5))
-  const [elapsed, tick] = useState(0),
-    [since, begin] = useState(0),
-    [saved, finish] = useState(false)
-  const [error, warn] = useState('')
-  const key = 'ola-race:' + user + ':' + (running ? 'km' : i + '-' + (last?.kg || 0)) + ':' + amount
-  const [record, show] = useState<Result>()
-  useEffect(() => {
-    try {
-      show(JSON.parse(localStorage.getItem(key) || 'null'))
-    } catch {
-      show(undefined)
-    }
-  }, [key])
-  useEffect(() => {
-    if (!since) return
-    const t = setInterval(() => tick(Date.now() - since), 90)
-    return () => clearInterval(t)
-  }, [since])
-  const reset = () => {
-    begin(0)
-    tick(0)
-    finish(false)
-    warn('')
-  }
-  const seconds = (ms: number) => (ms / 1000).toFixed(1) + ' s'
-  const pace = (ms: number) => {
-    const s = Math.round(ms / 1000 / amount)
-    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' /km'
-  }
-
-  const timed = running || mode
-  const allow = !m.mobility && !m.timed && !m.weight
-  return (
-    <div className="stack">
-      {!running && <Duel timed={!!since} />}
-      <h3>{running ? 'Run your distance' : m.name}</h3>
-      {!running && allow && (
-        <div className="segmented">
-          <button
-            disabled={!!since}
-            aria-pressed={!mode}
-            onClick={() => {
-              reset()
-              choose(false)
-            }}
-          >
-            More reps
-          </button>
-          <button aria-pressed={mode} onClick={() => choose(true)}>
-            Faster finish
-          </button>
-        </div>
-      )}
-      {timed ? (
-        <>
-          <p>
-            {running
-              ? 'Use a known route. Enter the distance in kilometres before you start.'
-              : 'Compare the same number of controlled reps. Keep your form and rest whenever needed.'}
-          </p>
-          <label className="pair">
-            {running ? 'Distance (km)' : 'Fixed reps'}
-            <input
-              type="number"
-              min={running ? 0.01 : 1}
-              max={running ? 200 : 100}
-              step={running ? 0.01 : 1}
-              value={amount || ''}
-              disabled={!!since || elapsed > 0}
-              onChange={(e) => set(+e.target.value)}
-            />
-          </label>
-          <div className="raceclock">
-            {seconds(elapsed)}
-            {running && amount > 0 && elapsed > 0 && <small>Average pace · {pace(elapsed)}</small>}
-          </div>
-          {record && (
-            <p>
-              Last finish · {seconds(record.time)}
-              {running ? ' · ' + pace(record.time) : ''} · {new Date(record.date).toLocaleDateString()}
-            </p>
-          )}
-          {!!elapsed && !since && record && !saved && (
-            <b>
-              {elapsed === record.time
-                ? 'Matched'
-                : seconds(Math.abs(elapsed - record.time)) + (elapsed < record.time ? ' faster' : ' slower')}
-            </b>
-          )}
-          {since ? (
-            <button
-              className="primary"
-              onClick={() => {
-                tick(Date.now() - since)
-                begin(0)
-              }}
-            >
-              Finish timer
-            </button>
-          ) : !elapsed ? (
-            <button
-              className="primary"
-              disabled={
-                !(
-                  amount > 0 &&
-                  amount <= (running ? 200 : 100) &&
-                  (running ? amount >= 0.01 : Number.isInteger(amount))
-                )
-              }
-              onClick={() => begin(Date.now())}
-            >
-              <Play size={17} />
-              Start timer
-            </button>
-          ) : (
-            <>
-              {!saved ? (
-                <button
-                  className="primary"
-                  onClick={() => {
-                    try {
-                      const r = { time: elapsed, date: Date.now() }
-                      localStorage.setItem(key, JSON.stringify(r))
-                      show(r)
-                      finish(true)
-                    } catch {
-                      warn('Unable to save in this browser.')
-                    }
-                  }}
-                >
-                  Save as next rival
-                </button>
-              ) : (
-                <b>Saved for your next round</b>
-              )}
-              <button className="textbtn" onClick={reset}>
-                Reset timer
-              </button>
-            </>
-          )}
-          <small>
-            {error || 'Your last finish for this target stays in this browser. Closing stops the timer.'}
-          </small>
-        </>
-      ) : (
-        <>
-          <p>
-            {m.mobility
-              ? 'Mobility stays unscored. Move at your own pace.'
-              : last
-                ? 'Your previous best set was ' +
-                  units(i, score(last)) +
-                  (last.kg ? ' at ' + last.kg + ' kg each' : '') +
-                  '.'
-                : 'Set your first mark today. Ghost will remember it for next time.'}
-          </p>
-          <button
-            className="primary"
-            onClick={() => {
-              close()
-              start({ i, focus })
-            }}
-          >
-            {m.mobility ? 'Move together' : m.timed ? 'Hold longer' : 'Train with Ghost'}
-          </button>
-        </>
-      )}
     </div>
   )
 }

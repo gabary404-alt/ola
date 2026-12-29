@@ -62,3 +62,7 @@ Run `npm test` for the training, motion, rendering, route and audio checks. Run 
 The website uses React, TypeScript, Vite, Three.js math and Supabase. The renderer animates a weighted adult mesh. Static mesh, rig weights and shape targets come from the [MakeHuman community assets](https://static.makehumancommunity.org/about/license.html) under CC0, pinned to [MPFB2 revision 2323214](https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data). OLA supplies the poses, clothing patterns, motion paths, body-region masks, Ghost artwork and synthesized music. Rebuild the optional source asset with `node scripts/prepare-body.mjs --download` and the movement sheets with `npm run posters`. The ready-to-use assets are in this repository.
 
 [Mediabunny](https://mediabunny.dev/guide/writing-media-files) assembles the local video. See [third-party notices](public/THIRD-PARTY-NOTICES.txt) for the media library, fonts, icons and application dependencies. Regenerate notices with `npm run notices` after dependency changes.
+
+## Race your reps
+
+Choose a bodyweight rep exercise, open **Race your reps**, and tap after each rep. Save once, then race the same target against your own rhythm. [Timing, privacy and verification notes](docs/GhostRace.md)

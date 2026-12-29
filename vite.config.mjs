@@ -21,7 +21,7 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         maximumFileSizeToCacheInBytes: 12500000,
-        globPatterns: ['**/*.{js,css,html,svg,jpg,png,bin,woff2,mp4}'],
+        globPatterns: ['**/*.{js,css,html,svg,jpg,png,webp,bin,woff2,mp4}'],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),

@@ -490,6 +490,15 @@ function Home({ user }: { user: Athlete }) {
                   {route ? 'View route' : 'Train ' + zone.toLowerCase()} <ChevronDown size={16} />
                 </button>
                 <img src="/glance.jpg" alt="" />
+                {!route && !mobility && !moves[selected].timed && !moves[selected].weight && (
+                  <button
+                    className="rep-race-link"
+                    aria-label="Race your reps"
+                    onClick={() => document.getElementById('ola-rep-race')?.click()}
+                  >
+                    <Flag size={14} /> Race your reps
+                  </button>
+                )}
               </section>
               {route ? (
                 <RouteBuilder

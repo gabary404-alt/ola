@@ -540,3 +540,42 @@
     gap: 13px;
   }
 }
+
+.home .banner .rep-race-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  position: absolute;
+  right: 13px;
+  bottom: 11px;
+  padding: 7px 12px;
+  border: 1px solid #c2eaff85;
+  background: #0d162fe8;
+  box-shadow: 0 2px 14px #060e245c;
+  border-radius: 999px;
+  color: #effbff;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.rep-race-link svg {
+  color: #74ecff;
+}
+.home .banner .rep-race-link:hover,
+.home .banner .rep-race-link:focus-visible {
+  border-color: #97ecff;
+  background: #153664;
+  outline: 2px solid #8ce3ff;
+}
+@media (max-width: 480px) {
+  .home .banner .rep-race-link {
+    font-size: 11px;
+    padding: 7px 9px;
+    right: 12px;
+    bottom: 19px;
+  }
+  .home .banner:has(.rep-race-link) .jump {
+    max-width: calc(100% - 122px);
+    line-height: 1.35;
+  }
+}

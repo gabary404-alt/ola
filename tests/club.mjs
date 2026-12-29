@@ -82,6 +82,10 @@ try {
   const box = await clip.boundingBox()
   assert.ok(Math.abs(box.width / box.height - 2) < 0.015)
   assert.ok(Math.abs((await clip.evaluate((v) => v.duration)) - 5) < 0.035)
+  // Give slow renderers time to use the controls before the five-second film ends.
+  await clip.evaluate((v) => {
+    v.playbackRate = 0.25
+  })
   await click('Replay with sound')
   await page.waitForFunction(() => {
     const v = document.querySelector('.clash video')
@@ -93,6 +97,7 @@ try {
   await click('Pause duel')
   const frames = await clip.evaluate(async (v) => {
     v.pause()
+    v.playbackRate = 1
     const c = document.createElement('canvas')
     c.width = 144
     c.height = 72
